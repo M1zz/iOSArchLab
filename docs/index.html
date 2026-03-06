@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iOS Architecture & Design Pattern Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-card-hover: #1a1a28;
+  --bg-code: #1e1e2e;
+  --text-primary: #e8e6e3;
+  --text-secondary: #8b8a97;
+  --text-dim: #55546b;
+  --accent-blue: #6e9eff;
+  --accent-cyan: #56d4c4;
+  --accent-orange: #ffa656;
+  --accent-pink: #ff6eb4;
+  --accent-purple: #b18cff;
+  --accent-green: #7dd695;
+  --accent-red: #ff6b6b;
+  --border: #222233;
+  --border-glow: rgba(110,158,255,0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Noto Sans KR', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.7;
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+/* ===== NOISE OVERLAY ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ===== SELECTION ===== */
+::selection { background: rgba(110,158,255,0.3); color: #fff; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+/* ===== LAYOUT ===== */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+section { padding: 100px 0; position: relative; }
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 40%, rgba(110,158,255,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 30%, rgba(177,140,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 80%, rgba(86,212,196,0.04) 0%, transparent 60%);
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(110,158,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110,158,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 20%, transparent 70%);
+}
+
+.hero-content { position: relative; z-index: 2; }
+
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-cyan);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.2s forwards;
+}
+
+.hero-label::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: var(--accent-cyan);
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 8vw, 96px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.4s forwards;
+}
+
+.hero h1 em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-desc {
+  font-size: 18px;
+  color: var(--text-secondary);
+  max-width: 560px;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.6s forwards;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 48px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.8s forwards;
+}
+
+.hero-stat-num {
+  font-family: var(--font-mono);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--accent-blue);
+}
+
+.hero-stat-label {
+  font-size: 13px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* floating architecture diagram */
+.hero-diagram {
+  position: absolute;
+  right: -40px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 420px;
+  opacity: 0;
+  animation: floatIn 1.2s ease 1s forwards;
+}
+
+@media (max-width: 1024px) { .hero-diagram { display: none; } }
+
+.diagram-node {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  margin-bottom: 8px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.diagram-node:hover {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 20px rgba(110,158,255,0.1);
+  transform: translateX(-4px);
+}
+
+.diagram-node .tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+  font-weight: 600;
+}
+
+.diagram-arrow {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 18px;
+  padding: 4px 0;
+}
+
+/* ===== SECTION HEADERS ===== */
+.section-header {
+  margin-bottom: 64px;
+}
+
+.section-number {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-cyan);
+  letter-spacing: 3px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.section-desc {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 600px;
+}
+
+/* ===== DIVIDER ===== */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 0;
+}
+
+/* ===== FLOW DIAGRAM ===== */
+.flow-section { background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+.flow-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  padding: 20px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.flow-track::-webkit-scrollbar { height: 4px; }
+.flow-track::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+.flow-node {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 24px 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-deep);
+  transition: all 0.3s ease;
+  cursor: default;
+  min-width: 140px;
+}
+
+.flow-node:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-blue);
+  box-shadow: 0 8px 32px rgba(110,158,255,0.08);
+}
+
+.flow-node-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.flow-node-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.flow-arrow {
+  flex-shrink: 0;
+  color: var(--text-dim);
+  font-size: 20px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+}
+
+/* ===== ARCHITECTURE CARDS ===== */
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 20px;
+}
+
+.arch-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.arch-card:hover {
+  border-color: var(--accent-blue);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 48px rgba(0,0,0,0.3);
+}
+
+.arch-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.arch-card[data-accent="blue"]::before { background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); }
+.arch-card[data-accent="purple"]::before { background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); }
+.arch-card[data-accent="orange"]::before { background: linear-gradient(90deg, var(--accent-orange), var(--accent-red)); }
+.arch-card[data-accent="green"]::before { background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan)); }
+.arch-card[data-accent="pink"]::before { background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple)); }
+.arch-card[data-accent="cyan"]::before { background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); }
+
+.arch-num {
+  font-family: var(--font-mono);
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--border);
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  line-height: 1;
+}
+
+.arch-name {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.arch-fullname {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+
+.arch-desc {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  line-height: 1.8;
+}
+
+.arch-diagram {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--bg-code);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  color: var(--accent-cyan);
+  white-space: pre;
+  overflow-x: auto;
+  line-height: 1.6;
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+.arch-patterns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pattern-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.02);
+  transition: all 0.2s ease;
+}
+
+.pattern-tag:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.arch-files {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.arch-files-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.file-tree {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 2;
+}
+
+.file-tree .folder { color: var(--accent-orange); }
+.file-tree .swift { color: var(--accent-blue); }
+.file-tree .guide { color: var(--accent-green); }
+
+/* ===== DESIGN PATTERNS SECTION ===== */
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 900px) { .dp-grid { grid-template-columns: 1fr; } }
+
+.dp-group {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.dp-group-header {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dp-group-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.dp-group-icon.creational { background: rgba(110,158,255,0.12); }
+.dp-group-icon.structural { background: rgba(177,140,255,0.12); }
+.dp-group-icon.behavioral { background: rgba(86,212,196,0.12); }
+
+.dp-group-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.dp-group-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.dp-item {
+  padding: 16px 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.dp-item:last-child { border-bottom: none; }
+.dp-item:hover { background: rgba(255,255,255,0.02); }
+
+.dp-item-name {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dp-item-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: right;
+  max-width: 200px;
+}
+
+/* ===== LEARNING PATH ===== */
+.path-timeline {
+  position: relative;
+  padding-left: 60px;
+}
+
+.path-timeline::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--accent-blue), var(--accent-purple), var(--accent-cyan), var(--accent-green));
+  border-radius: 1px;
+}
+
+.path-phase {
+  position: relative;
+  margin-bottom: 48px;
+}
+
+.path-phase:last-child { margin-bottom: 0; }
+
+.path-dot {
+  position: absolute;
+  left: -48px;
+  top: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid;
+  background: var(--bg-deep);
+}
+
+.path-phase:nth-child(1) .path-dot { border-color: var(--accent-blue); }
+.path-phase:nth-child(2) .path-dot { border-color: var(--accent-purple); }
+.path-phase:nth-child(3) .path-dot { border-color: var(--accent-cyan); }
+.path-phase:nth-child(4) .path-dot { border-color: var(--accent-green); }
+
+.path-week {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-cyan);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.path-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.path-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.path-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.path-step:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-primary);
+}
+
+.path-step .idx {
+  background: rgba(110,158,255,0.1);
+  color: var(--accent-blue);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ===== FILE STRUCTURE ===== */
+.structure-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 2;
+  overflow-x: auto;
+  position: relative;
+}
+
+.structure-box::before {
+  content: 'PROJECT STRUCTURE';
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+}
+
+.s-root { color: var(--accent-orange); font-weight: 700; }
+.s-folder { color: var(--accent-blue); }
+.s-file { color: var(--text-secondary); }
+.s-desc { color: var(--text-dim); font-size: 12px; }
+.s-tag { color: var(--accent-cyan); font-size: 11px; }
+.s-pattern { color: var(--accent-pink); font-size: 11px; }
+
+/* ===== COMPARISON TABLE ===== */
+.compare-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+thead { background: var(--bg-card); }
+
+th {
+  padding: 16px 20px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  color: var(--text-secondary);
+}
+
+tr:hover td { background: rgba(255,255,255,0.015); }
+
+td:first-child {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.difficulty {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.difficulty .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.difficulty .dot.active { background: var(--accent-blue); }
+
+/* ===== FOOTER ===== */
+footer {
+  padding: 60px 0;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.footer-brand {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.footer-links a {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--accent-blue); }
+
+/* ===== NAV ===== */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(10,10,15,0.8);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: transform 0.3s ease;
+}
+
+.nav-logo {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.5px;
+}
+
+.nav-logo span { color: var(--accent-blue); }
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+  letter-spacing: 0.5px;
+}
+
+.nav-links a:hover { color: var(--accent-blue); }
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .hero-stats { flex-direction: column; gap: 24px; }
+  .arch-grid { grid-template-columns: 1fr; }
+  .dp-grid { grid-template-columns: 1fr; }
+  .structure-box { padding: 24px; font-size: 12px; }
+  section { padding: 60px 0; }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatIn {
+  from { opacity: 0; transform: translate(40px, -50%); }
+  to { opacity: 1; transform: translate(0, -50%); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stagger-1 { transition-delay: 0.1s; }
+.stagger-2 { transition-delay: 0.2s; }
+.stagger-3 { transition-delay: 0.3s; }
+.stagger-4 { transition-delay: 0.4s; }
+.stagger-5 { transition-delay: 0.5s; }
+.stagger-6 { transition-delay: 0.6s; }
+
+/* ===== TOOLTIP CODE HINT ===== */
+.code-hint {
+  display: inline-block;
+  background: var(--bg-code);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-cyan);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ===== START/FINISH BADGE ===== */
+.badge-row { display: flex; gap: 8px; margin-top: 16px; }
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.badge.start {
+  background: rgba(255,166,86,0.12);
+  color: var(--accent-orange);
+  border: 1px solid rgba(255,166,86,0.2);
+}
+
+.badge.finish {
+  background: rgba(125,214,149,0.12);
+  color: var(--accent-green);
+  border: 1px solid rgba(125,214,149,0.2);
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>iOS</span>ArchLab</div>
+  <ul class="nav-links">
+    <li><a href="#architectures">Architectures</a></li>
+    <li><a href="#patterns">Patterns</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#structure">Structure</a></li>
+    <li><a href="#compare">Compare</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-label">iOS Developer Lab</div>
+      <h1>Architecture &<br><em>Design Patterns</em></h1>
+      <p class="hero-desc">
+        동일한 Task Manager 앱을 6가지 아키텍처로 구현하고,
+        12가지 디자인 패턴을 직접 체험하는 종합 학습 프로젝트.
+        모든 모듈은 <span class="code-hint">Start</span> → <span class="code-hint">Finish</span> 구조입니다.
+      </p>
+      <div class="hero-stats">
+        <div><div class="hero-stat-num">6</div><div class="hero-stat-label">Architectures</div></div>
+        <div><div class="hero-stat-num">12</div><div class="hero-stat-label">Design Patterns</div></div>
+        <div><div class="hero-stat-num">38</div><div class="hero-stat-label">Swift Files</div></div>
+      </div>
+    </div>
+
+    <div class="hero-diagram">
+      <div class="diagram-node">
+        📱 Presentation <span class="tag" style="background:rgba(110,158,255,0.15);color:var(--accent-blue);">Views + VM</span>
+      </div>
+      <div class="diagram-arrow">↓ depends on</div>
+      <div class="diagram-node">
+        ⚙️ Domain <span class="tag" style="background:rgba(86,212,196,0.15);color:var(--accent-cyan);">Pure Logic</span>
+      </div>
+      <div class="diagram-arrow">↑ implements</div>
+      <div class="diagram-node">
+        💾 Data <span class="tag" style="background:rgba(255,166,86,0.15);color:var(--accent-orange);">API + Storage</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section class="flow-section" style="padding: 40px 0;">
+  <div class="container">
+    <div class="flow-track">
+      <div class="flow-node"><div class="flow-node-label">MVC</div><div class="flow-node-sub">기초</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">MVP</div><div class="flow-node-sub">분리 시작</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">MVVM</div><div class="flow-node-sub">반응형</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">MVVM+C</div><div class="flow-node-sub">네비게이션 분리</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">Clean</div><div class="flow-node-sub">레이어 분리</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="flow-node-label">Redux</div><div class="flow-node-sub">단방향 흐름</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURES -->
+<section id="architectures">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-number">01 — ARCHITECTURES</div>
+      <h2 class="section-title">6가지 아키텍처</h2>
+      <p class="section-desc">같은 기능, 다른 구조. 각 아키텍처가 어떤 문제를 해결하는지 직접 비교하세요.</p>
+    </div>
+
+    <div class="arch-grid">
+
+      <!-- MVC -->
+      <div class="arch-card reveal stagger-1" data-accent="blue">
+        <div class="arch-num">01</div>
+        <div class="arch-name">MVC</div>
+        <div class="arch-fullname">Model — View — Controller</div>
+        <div class="arch-desc">Apple의 기본 패턴. 가장 직관적이지만 Controller가 비대해지는 "Massive VC" 문제를 체감하세요.</div>
+        <div class="arch-diagram">Model ←→ Controller ←→ View
+      ⚠️ Controller가 모든 것을 소유</div>
+        <div class="arch-patterns">
+          <span class="pattern-tag">Singleton</span>
+          <span class="pattern-tag">Delegate</span>
+        </div>
+        <div class="badge-row"><span class="badge start">Start — TODO 뼈대</span><span class="badge finish">Finish — 완성본</span></div>
+      </div>
+
+      <!-- MVP -->
+      <div class="arch-card reveal stagger-2" data-accent="purple">
+        <div class="arch-num">02</div>
+        <div class="arch-name">MVP</div>
+        <div class="arch-fullname">Model — View — Presenter</div>
+        <div class="arch-desc">View를 "멍청하게" 만들고, Presenter가 모든 로직 담당. Protocol로 분리하여 Mock 테스트 가능.</div>
+        <div class="arch-diagram">View ←protocol→ Presenter → Model
+  View는 Passive (시키는 대로만)</div>
+        <div class="arch-patterns">
+          <span class="pattern-tag">Observer</span>
+          <span class="pattern-tag">Strategy</span>
+        </div>
+        <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+      </div>
+
+      <!-- MVVM -->
+      <div class="arch-card reveal stagger-3" data-accent="orange">
+        <div class="arch-num">03</div>
+        <div class="arch-name">MVVM</div>
+        <div class="arch-fullname">Model — View — ViewModel</div>
+        <div class="arch-desc">Combine으로 데이터 바인딩. SwiftUI와 궁합 최고. Command 패턴으로 Undo 기능까지.</div>
+        <div class="arch-diagram">View ←@Published→ ViewModel → Model
+  Combine 파이프라인으로 반응형 처리</div>
+        <div class="arch-patterns">
+          <span class="pattern-tag">Factory Method</span>
+          <span class="pattern-tag">Command</span>
+        </div>
+        <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+      </div>
+
+      <!-- MVVM+C -->
+      <div class="arch-card reveal stagger-4" data-accent="green">
+        <div class="arch-num">04</div>
+        <div class="arch-name">MVVM + C</div>
+        <div class="arch-fullname">MVVM + Coordinator</div>
+        <div class="arch-desc">화면 전환 로직을 Coordinator가 전담. ViewModel은 순수 비즈니스 로직만 처리.</div>
+        <div class="arch-diagram">Coordinator → ViewModel → Model
+     ↓ navigation
+    View (화면 전환은 Coordinator가)</div>
+        <div class="arch-patterns">
+          <span class="pattern-tag">Coordinator</span>
+          <span class="pattern-tag">Builder</span>
+        </div>
+        <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+      </div>
+
+      <!-- Clean Architecture -->
+      <div class="arch-card reveal stagger-5" data-accent="pink">
+        <div class="arch-num">05</div>
+        <div class="arch-name">Clean</div>
+        <div class="arch-fullname">Clean Architecture</div>
+        <div class="arch-desc">Domain이 가장 안쪽. UseCase에 비즈니스 규칙 집중. Protocol로 Data와 완전 분리.</div>
+        <div class="arch-diagram">Presentation → Domain ← Data
+  Domain은 아무것도 import하지 않음
+  = 순수한 비즈니스 로직</div>
+        <div class="arch-patterns">
+          <span class="pattern-tag">Repository</span>
+          <span class="pattern-tag">Adapter</span>
+          <span class="pattern-tag">Facade</span>
+        </div>
+        <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+      </div>
+
+      <!-- Redux -->
+      <div class="arch-card reveal stagger-6" data-accent="cyan">
+        <div class="arch-num">06</div>
+        <div class="arch-name">Redux</div>
+        <div class="arch-fullname">Redux / TCA-like</div>
+        <div class="arch-desc">단방향 데이터 흐름. State는 하나, Action으로만 변경, Reducer는 순수 함수. 테스트 최강.</div>
+        <div class="arch-diagram">View → Action → Reducer → State → View
+                    ↓
+               Effect (비동기)</div>
+        <div class="arch-patterns">
+          <span class="pattern-tag">State</span>
+          <span class="pattern-tag">Reducer</span>
+          <span class="pattern-tag">Middleware</span>
+        </div>
+        <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DESIGN PATTERNS -->
+<section id="patterns">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-number">02 — DESIGN PATTERNS</div>
+      <h2 class="section-title">12가지 디자인 패턴</h2>
+      <p class="section-desc">생성, 구조, 행위 — 세 카테고리의 핵심 패턴을 iOS 실무 예시와 함께 학습합니다.</p>
+    </div>
+
+    <div class="dp-grid">
+
+      <!-- Creational -->
+      <div class="dp-group reveal stagger-1">
+        <div class="dp-group-header">
+          <div class="dp-group-icon creational">🏗️</div>
+          <div>
+            <div class="dp-group-title">Creational</div>
+            <div class="dp-group-sub">객체를 어떻게 만들 것인가</div>
+          </div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Singleton</div>
+          <div class="dp-item-desc">인스턴스가 딱 하나</div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Factory Method</div>
+          <div class="dp-item-desc">생성 로직 분리</div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Abstract Factory</div>
+          <div class="dp-item-desc">관련 객체 묶음 생성</div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Builder</div>
+          <div class="dp-item-desc">단계별 객체 구성</div>
+        </div>
+      </div>
+
+      <!-- Structural -->
+      <div class="dp-group reveal stagger-2">
+        <div class="dp-group-header">
+          <div class="dp-group-icon structural">🧩</div>
+          <div>
+            <div class="dp-group-title">Structural</div>
+            <div class="dp-group-sub">객체를 어떻게 조합할 것인가</div>
+          </div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Adapter</div>
+          <div class="dp-item-desc">DTO → Entity 변환</div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Decorator</div>
+          <div class="dp-item-desc">기능 덧씌우기</div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Facade</div>
+          <div class="dp-item-desc">복잡함을 단순하게</div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Composite</div>
+          <div class="dp-item-desc">트리 구조 일관 처리</div>
+        </div>
+      </div>
+
+      <!-- Behavioral -->
+      <div class="dp-group reveal stagger-3">
+        <div class="dp-group-header">
+          <div class="dp-group-icon behavioral">⚡</div>
+          <div>
+            <div class="dp-group-title">Behavioral</div>
+            <div class="dp-group-sub">객체 간 상호작용</div>
+          </div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Observer</div>
+          <div class="dp-item-desc">Combine, @Published</div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Strategy</div>
+          <div class="dp-item-desc">알고리즘 교체</div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">Command</div>
+          <div class="dp-item-desc">Undo / Redo</div>
+        </div>
+        <div class="dp-item">
+          <div class="dp-item-name">State</div>
+          <div class="dp-item-desc">상태별 행동 변경</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LEARNING ROADMAP -->
+<section id="roadmap">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-number">03 — LEARNING ROADMAP</div>
+      <h2 class="section-title">학습 로드맵</h2>
+      <p class="section-desc">3주 커리큘럼. Start를 먼저 도전하고, 막히면 Finish를 참고하세요.</p>
+    </div>
+
+    <div class="path-timeline reveal">
+
+      <div class="path-phase">
+        <div class="path-dot"></div>
+        <div class="path-week">Phase 1 — Week 1</div>
+        <div class="path-title">기초: MVC에서 시작하기</div>
+        <div class="path-steps">
+          <div class="path-step"><span class="idx">1</span>01-MVC/Start 완성</div>
+          <div class="path-step"><span class="idx">2</span>Creational 패턴 학습</div>
+          <div class="path-step"><span class="idx">3</span>02-MVP/Start 완성</div>
+          <div class="path-step"><span class="idx">4</span>MVC vs MVP 비교 분석</div>
+        </div>
+      </div>
+
+      <div class="path-phase">
+        <div class="path-dot"></div>
+        <div class="path-week">Phase 2 — Week 2</div>
+        <div class="path-title">중급: 반응형과 화면 전환</div>
+        <div class="path-steps">
+          <div class="path-step"><span class="idx">5</span>Behavioral 패턴 학습</div>
+          <div class="path-step"><span class="idx">6</span>03-MVVM/Start 완성</div>
+          <div class="path-step"><span class="idx">7</span>04-MVVM-Coordinator 완성</div>
+          <div class="path-step"><span class="idx">8</span>Command Undo 구현 체험</div>
+        </div>
+      </div>
+
+      <div class="path-phase">
+        <div class="path-dot"></div>
+        <div class="path-week">Phase 3 — Week 3</div>
+        <div class="path-title">고급: 레이어 분리와 단방향</div>
+        <div class="path-steps">
+          <div class="path-step"><span class="idx">9</span>Structural 패턴 학습</div>
+          <div class="path-step"><span class="idx">10</span>05-CleanArchitecture 완성</div>
+          <div class="path-step"><span class="idx">11</span>06-Redux/Store 완성</div>
+          <div class="path-step"><span class="idx">12</span>Reducer 순수함수 테스트</div>
+        </div>
+      </div>
+
+      <div class="path-phase">
+        <div class="path-dot"></div>
+        <div class="path-week">Phase 4 — Mastery</div>
+        <div class="path-title">비교 분석 & 자기 프로젝트 적용</div>
+        <div class="path-steps">
+          <div class="path-step"><span class="idx">13</span>6가지 코드 횡단 비교</div>
+          <div class="path-step"><span class="idx">14</span>장단점 정리 문서 작성</div>
+          <div class="path-step"><span class="idx">15</span>실제 프로젝트에 적용</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECT STRUCTURE -->
+<section id="structure">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-number">04 — PROJECT STRUCTURE</div>
+      <h2 class="section-title">프로젝트 구조</h2>
+    </div>
+
+    <div class="structure-box reveal">
+<span class="s-root">iOSArchLab/</span>
+├── <span class="s-folder">Shared/</span>
+│   └── <span class="s-file">TaskItem.swift</span>             <span class="s-desc">← 모든 아키텍처가 공유하는 도메인 모델</span>
+│
+├── <span class="s-folder">01-MVC/</span>
+│   ├── <span class="s-guide">GUIDE.md</span>                   <span class="s-desc">← 학습 가이드</span>
+│   ├── <span class="s-folder">Start/</span>                    <span class="s-tag">TODO 뼈대</span>
+│   │   ├── <span class="s-file">TaskStorage.swift</span>       <span class="s-pattern">Singleton</span>
+│   │   └── <span class="s-file">TaskListViewController.swift</span>
+│   └── <span class="s-folder">Finish/</span>                   <span class="s-tag">완성본</span>
+│       ├── <span class="s-file">TaskStorage.swift</span>
+│       └── <span class="s-file">TaskListViewController.swift</span>
+│
+├── <span class="s-folder">02-MVP/</span>
+│   ├── <span class="s-guide">GUIDE.md</span>
+│   ├── <span class="s-folder">Start/</span>                    <span class="s-pattern">Observer, Strategy</span>
+│   └── <span class="s-folder">Finish/</span>
+│
+├── <span class="s-folder">03-MVVM/</span>
+│   ├── <span class="s-guide">GUIDE.md</span>
+│   ├── <span class="s-folder">Start/</span>                    <span class="s-pattern">Factory, Command (Undo)</span>
+│   └── <span class="s-folder">Finish/</span>
+│
+├── <span class="s-folder">04-MVVM-Coordinator/</span>
+│   ├── <span class="s-guide">GUIDE.md</span>
+│   ├── <span class="s-folder">Start/</span>                    <span class="s-pattern">Coordinator, Builder</span>
+│   └── <span class="s-folder">Finish/</span>
+│
+├── <span class="s-folder">05-CleanArchitecture/</span>
+│   ├── <span class="s-guide">GUIDE.md</span>
+│   ├── <span class="s-folder">Start/Domain/</span>             <span class="s-pattern">Repository, Adapter, Facade</span>
+│   └── <span class="s-folder">Finish/{Domain,Data}/</span>
+│
+├── <span class="s-folder">06-Redux/</span>
+│   ├── <span class="s-guide">GUIDE.md</span>
+│   ├── <span class="s-folder">Start/</span>                    <span class="s-pattern">State, Reducer, Effect</span>
+│   └── <span class="s-folder">Finish/</span>
+│
+└── <span class="s-folder">DesignPatterns/</span>
+    ├── <span class="s-folder">Creational/</span>  <span class="s-desc">Singleton, Factory, AbstractFactory, Builder</span>
+    ├── <span class="s-folder">Structural/</span>  <span class="s-desc">Adapter, Decorator, Facade, Composite</span>
+    └── <span class="s-folder">Behavioral/</span>  <span class="s-desc">Observer, Strategy, Command, State</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- COMPARISON TABLE -->
+<section id="compare">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-number">05 — COMPARISON</div>
+      <h2 class="section-title">아키텍처 비교표</h2>
+    </div>
+
+    <div class="compare-table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Architecture</th>
+            <th>난이도</th>
+            <th>핵심 배움</th>
+            <th>테스트 용이성</th>
+            <th>적합한 규모</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>MVC</td>
+            <td><div class="difficulty"><div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></td>
+            <td>Apple 기본, Massive VC 체감</td>
+            <td>⭐</td>
+            <td>프로토타입, 소규모</td>
+          </tr>
+          <tr>
+            <td>MVP</td>
+            <td><div class="difficulty"><div class="dot active"></div><div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></td>
+            <td>Passive View, Protocol 분리</td>
+            <td>⭐⭐⭐</td>
+            <td>중소규모</td>
+          </tr>
+          <tr>
+            <td>MVVM</td>
+            <td><div class="difficulty"><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div></td>
+            <td>Combine 바인딩, 반응형</td>
+            <td>⭐⭐⭐</td>
+            <td>중규모, SwiftUI 프로젝트</td>
+          </tr>
+          <tr>
+            <td>MVVM+C</td>
+            <td><div class="difficulty"><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot"></div></div></td>
+            <td>화면 전환 분리, 딥링크</td>
+            <td>⭐⭐⭐⭐</td>
+            <td>중대규모, 복잡한 네비게이션</td>
+          </tr>
+          <tr>
+            <td>Clean</td>
+            <td><div class="difficulty"><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot"></div></div></td>
+            <td>레이어 분리, DIP, UseCase</td>
+            <td>⭐⭐⭐⭐⭐</td>
+            <td>대규모, 엔터프라이즈</td>
+          </tr>
+          <tr>
+            <td>Redux</td>
+            <td><div class="difficulty"><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div></div></td>
+            <td>단방향 흐름, 순수 함수</td>
+            <td>⭐⭐⭐⭐⭐</td>
+            <td>복잡한 상태 관리</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-brand">iOS Architecture & Design Pattern Lab</div>
+    <div class="footer-links">
+      <a href="#">Xcode 15+ / iOS 17+ / Swift 5.9+</a>
+      <a href="#">외부 의존성 없음</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
