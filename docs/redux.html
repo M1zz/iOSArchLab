@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redux — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(86,212,196,0.08); --glow-b: rgba(110,158,255,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">← 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-cyan);">06 — Redux</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-cyan);">06 — ARCHITECTURE</div>
+    <h1 class="page-title"><em>Redux</em></h1>
+    <div class="page-fullname">Redux / TCA-like — Unidirectional Data Flow</div>
+    <p class="page-desc">State는 하나, Action으로만 변경, Reducer는 순수 함수. 단방향 데이터 흐름으로 상태 변화를 완벽히 추적하고 테스트할 수 있습니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">단방향 데이터 흐름</div>
+      <div class="diagram-ascii">View
+  |  send(Action)
+  v
+Store.send()
+  |
+  v
+Reducer(state, action)
+  |  → new State
+  v
+State (Single Source)
+  |  @Published
+  v
+View (자동 갱신)
+  |
+  +—— Effect (비동기)
+        |  async/await
+        v
+      Action (다시 전송)</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">3가지 핵심 원칙</div>
+      <ul class="key-points">
+        <li><strong>Single Source of Truth</strong> — AppState 하나</li>
+        <li><strong>State is Read-Only</strong> — Action으로만 변경</li>
+        <li><strong>Pure Reducer</strong> — 같은 입력 = 같은 출력</li>
+        <li>Effect가 비동기 사이드 이펙트 처리</li>
+        <li>Action이 모든 이벤트를 enum으로 나열</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">내장 개념</div>
+      <div class="pattern-pills">
+        <span class="pill cyan">State</span>
+        <span class="pill blue">Reducer</span>
+        <span class="pill green">Effect</span>
+      </div>
+      <p class="pill-note" style="margin-top:14px; font-size:13px; color: var(--text-secondary);">
+        <strong style="color:var(--accent-cyan)">State</strong> — 앱의 모든 상태를 하나의 struct에.<br><br>
+        <strong style="color:var(--accent-blue)">Reducer</strong> — <code style="font-family:var(--font-mono); font-size:12px; color:var(--accent-cyan)">(inout State, Action) -> [Effect]</code> 순수 함수.<br><br>
+        <strong style="color:var(--accent-green)">Effect</strong> — 비동기 작업 후 다시 Action을 전송.
+      </p>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('finish', this)">Finish (완성본)</button>
+    </div>
+
+    <div class="code-panel active" id="panel-finish">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;06-Redux/Finish/Store.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+import Combine
+
+// MARK: - Redux Store (완성)
+
+// ---- State: 앱의 모든 상태 ----
+
+struct AppState: Equatable {
+    var tasks: [TaskItem] = []
+    var searchText = ""
+    var filterPriority: TaskItem.Priority? = nil
+    var isLoading = false
+    var error: String? = nil
+
+    // Computed property — State에서 파생
+    var filteredTasks: [TaskItem] {
+        tasks.filter { task in
+            let matchSearch = searchText.isEmpty ||
+                task.title.localizedCaseInsensitiveContains(searchText)
+            let matchPriority = filterPriority == nil || task.priority == filterPriority
+            return matchSearch && matchPriority
+        }
+    }
+}
+
+// ---- Action: 가능한 모든 이벤트 ----
+
+enum AppAction: Equatable {
+    case loadTasks
+    case tasksLoaded([TaskItem])
+    case addTask(title: String, priority: TaskItem.Priority)
+    case taskAdded(TaskItem)
+    case toggleTask(id: UUID)
+    case deleteTask(id: UUID)
+    case setSearchText(String)
+    case setFilter(TaskItem.Priority?)
+    case setError(String?)
+}
+
+// ---- Effect: 비동기 사이드 이펙트 ----
+
+struct Effect {
+    let run: @Sendable () async -> AppAction?
+}
+
+// ---- Reducer: 순수 함수 ----
+// (State, Action) -> [Effect]
+// 같은 입력이면 항상 같은 결과 → 테스트 최강
+
+func appReducer(state: inout AppState, action: AppAction) -> [Effect] {
+    switch action {
+
+    case .loadTasks:
+        state.isLoading = true
+        return [Effect { .tasksLoaded(TaskStorage.shared.loadAll()) }]
+
+    case .tasksLoaded(let tasks):
+        state.isLoading = false
+        state.tasks = tasks
+        return []
+
+    case .addTask(let title, let priority):
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { state.error = "Empty title"; return [] }
+        let task = TaskItem(title: trimmed, priority: priority)
+        // 저장은 Effect가 담당 (사이드 이펙트 분리)
+        return [Effect { TaskStorage.shared.add(task); return .taskAdded(task) }]
+
+    case .taskAdded(let task):
+        state.tasks.insert(task, at: 0)
+        return []
+
+    case .toggleTask(let id):
+        if let i = state.tasks.firstIndex(where: { $0.id == id }) {
+            state.tasks[i].isCompleted.toggle()
+            let tasks = state.tasks
+            return [Effect { TaskStorage.shared.saveAll(tasks); return nil }]
+        }
+        return []
+
+    case .deleteTask(let id):
+        state.tasks.removeAll { $0.id == id }
+        let tasks = state.tasks
+        return [Effect { TaskStorage.shared.saveAll(tasks); return nil }]
+
+    case .setSearchText(let t): state.searchText = t; return []
+    case .setFilter(let p): state.filterPriority = p; return []
+    case .setError(let m): state.error = m; return []
+    }
+}
+
+// ---- Store: Reducer를 실행하는 런타임 ----
+
+@MainActor
+final class Store: ObservableObject {
+    @Published private(set) var state: AppState
+    private let reducer: (inout AppState, AppAction) -> [Effect]
+
+    init(initial: AppState = AppState(),
+         reducer: @escaping (inout AppState, AppAction) -> [Effect] = appReducer) {
+        self.state = initial
+        self.reducer = reducer
+    }
+
+    func send(_ action: AppAction) {
+        let effects = reducer(&state, action)
+        for effect in effects {
+            Task {
+                if let next = await effect.run() { send(next) }
+            }
+        }
+    }
+}
+
+// ---- 테스트 예시 ----
+// Reducer가 순수 함수이므로 Store 없이 직접 테스트 가능
+//
+// func test_addTask() {
+//     var state = AppState()
+//     let effects = appReducer(state: &state, action: .addTask(title: "Buy milk", priority: .high))
+//     // effects를 실행하지 않고 State 변화만 검증
+//     // (비동기 Effect는 별도 테스트)
+// }</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">Single Source of Truth</div>
+      <div class="concept-desc"><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">AppState</code> 하나가 앱의 모든 상태를 소유합니다. 어느 화면에서든 같은 State를 구독하므로 상태 불일치가 없습니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">순수 함수 Reducer</div>
+      <div class="concept-desc">Reducer는 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">(inout State, Action) -> [Effect]</code>입니다. 외부 상태를 참조하지 않아 같은 입력에 항상 같은 결과를 냅니다. XCTest로 단독 테스트가 매우 쉽습니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Effect 분리</div>
+      <div class="concept-desc">비동기 작업(네트워크, 저장)은 Effect로 분리하여 Reducer 밖에서 실행합니다. Reducer를 순수 함수로 유지하면서 사이드 이펙트를 안전하게 처리합니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">단방향 흐름의 장점</div>
+      <div class="concept-desc">상태 변화가 항상 View → Action → Reducer → State 순서로만 흘러 버그 추적이 쉽습니다. 타임트래블 디버깅, 상태 재현이 가능하며 TCA의 기반 철학입니다.</div>
+    </div>
+  </div>
+
+  <div class="compare-box">
+    <div class="compare-row header">
+      <div class="compare-cell">항목</div>
+      <div class="compare-cell">MVVM</div>
+      <div class="compare-cell">Redux</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell row-label">상태 위치</div>
+      <div class="compare-cell bad">ViewModel 분산</div>
+      <div class="compare-cell good">AppState 하나에 집중</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell row-label">상태 변경</div>
+      <div class="compare-cell bad">어디서든 직접 변경 가능</div>
+      <div class="compare-cell good">Action으로만 변경</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell row-label">Reducer 테스트</div>
+      <div class="compare-cell bad">ViewModel 전체 필요</div>
+      <div class="compare-cell good">순수 함수 단독 테스트</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell row-label">복잡도</div>
+      <div class="compare-cell good">단순한 앱에 적합</div>
+      <div class="compare-cell bad">초기 보일러플레이트 많음</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="clean.html">
+      <span class="page-nav-hint">← PREV</span>
+      <span class="page-nav-name">05 — Clean</span>
+    </a>
+    <div class="page-nav-spacer"></div>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'dark';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

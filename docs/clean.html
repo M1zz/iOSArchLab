@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Architecture — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(255,110,180,0.08); --glow-b: rgba(177,140,255,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">← 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-pink);">05 — Clean Architecture</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-pink);">05 — ARCHITECTURE</div>
+    <h1 class="page-title"><em>Clean</em></h1>
+    <div class="page-fullname">Clean Architecture — Layered Design</div>
+    <p class="page-desc">Domain 레이어가 가장 안쪽에 위치하며 외부를 전혀 import하지 않습니다. UseCase에 비즈니스 규칙이 집중되고, Repository Protocol로 Data 레이어와 완전히 분리됩니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">레이어 구조</div>
+      <div class="diagram-ascii">Presentation
+  (UI, ViewModel)
+       |
+       v  depends on
+    Domain          &lt;— 의존성 역전
+  (UseCase,           (Dependency
+   Repository          Inversion)
+   Protocol)
+       ^  implements
+       |
+     Data
+  (LocalRepository,
+   API, DB)</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">핵심 학습 포인트</div>
+      <ul class="key-points">
+        <li>Domain은 Foundation만 import — 순수 로직</li>
+        <li>UseCase 안에 비즈니스 규칙 집중</li>
+        <li>Repository Protocol(Domain) vs 구현체(Data) 분리</li>
+        <li>DIP: 고수준이 저수준 구현에 의존하지 않음</li>
+        <li>레이어별 단독 테스트 가능</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">내장 디자인 패턴</div>
+      <div class="pattern-pills">
+        <span class="pill pink">Repository</span>
+        <span class="pill purple">Adapter</span>
+        <span class="pill blue">Facade</span>
+      </div>
+      <p class="pill-note" style="margin-top:14px; font-size:13px; color: var(--text-secondary);">
+        <strong style="color:var(--accent-pink)">Repository</strong> — 데이터 접근을 Protocol로 추상화.<br><br>
+        <strong style="color:var(--accent-purple)">Adapter</strong> — DTO ↔ Domain Entity 변환.<br><br>
+        <strong style="color:var(--accent-blue)">Facade</strong> — UseCase = 복잡한 비즈니스를 단순 인터페이스로.
+      </p>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('usecase', this)">Domain — UseCases</button>
+      <button class="code-tab" onclick="showTab('repo', this)">Data — Repository</button>
+    </div>
+
+    <div class="code-panel active" id="panel-usecase">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;05-CleanArchitecture/Finish/Domain/UseCases.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+// ⬆ Foundation만 import. UIKit도, Data 레이어도 모름. 순수 비즈니스 로직.
+
+// MARK: - Use Cases (완성)
+
+// ---- Filter UseCase ----
+
+protocol FilterTasksUseCaseProtocol {
+    func execute(tasks: [TaskItem], searchText: String,
+                 priority: TaskItem.Priority?) -> [TaskItem]
+}
+
+struct FilterTasksUseCase: FilterTasksUseCaseProtocol {
+    func execute(tasks: [TaskItem], searchText: String,
+                 priority: TaskItem.Priority?) -> [TaskItem] {
+        tasks.filter { task in
+            let matchSearch = searchText.isEmpty ||
+                task.title.localizedCaseInsensitiveContains(searchText)
+            let matchPriority = priority == nil || task.priority == priority
+            return matchSearch && matchPriority
+        }
+    }
+}
+
+// ---- Domain Error ----
+
+enum TaskError: LocalizedError {
+    case emptyTitle, duplicateTitle
+    var errorDescription: String? {
+        switch self {
+        case .emptyTitle: "Title cannot be empty"
+        case .duplicateTitle: "A task with this title already exists"
+        }
+    }
+}
+
+// ---- Add UseCase ----
+
+protocol AddTaskUseCaseProtocol {
+    func execute(title: String, priority: TaskItem.Priority) async throws
+}
+
+struct AddTaskUseCase: AddTaskUseCaseProtocol {
+    let repository: TaskRepositoryProtocol  // ← Protocol만 알고 있음 (DIP)
+
+    func execute(title: String, priority: TaskItem.Priority) async throws {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw TaskError.emptyTitle }
+
+        // 비즈니스 규칙: 중복 제목 불허
+        let existing = await repository.fetchAll()
+        guard !existing.contains(where: { $0.title.lowercased() == trimmed.lowercased() })
+        else { throw TaskError.duplicateTitle }
+
+        await repository.save(TaskItem(title: trimmed, priority: priority))
+    }
+}
+
+// ---- Toggle UseCase ----
+
+protocol ToggleTaskUseCaseProtocol {
+    func execute(task: TaskItem) async
+}
+
+struct ToggleTaskUseCase: ToggleTaskUseCaseProtocol {
+    let repository: TaskRepositoryProtocol
+
+    func execute(task: TaskItem) async {
+        var updated = task
+        updated.isCompleted.toggle()
+        await repository.update(updated)
+    }
+}</code></pre></div>
+    </div>
+
+    <div class="code-panel" id="panel-repo">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;05-CleanArchitecture/Finish/Data/LocalTaskRepository.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - Repository 구현체 (Data 레이어)
+// Domain의 TaskRepositoryProtocol을 구현합니다.
+// Domain은 이 구현체를 전혀 모릅니다 — 의존성 역전(DIP)!
+
+final class LocalTaskRepository: TaskRepositoryProtocol {
+    private let storage = TaskStorage.shared
+
+    func fetchAll() async -> [TaskItem] {
+        storage.loadAll()
+    }
+
+    func save(_ task: TaskItem) async {
+        storage.add(task)
+    }
+
+    func update(_ task: TaskItem) async {
+        storage.update(task)
+    }
+
+    func delete(id: UUID) async {
+        storage.delete(id: id)
+    }
+}
+
+// ---- Domain Protocol (참고용) ----
+// 05-CleanArchitecture/Finish/Domain/TaskRepositoryProtocol.swift
+
+// protocol TaskRepositoryProtocol {
+//     func fetchAll() async -> [TaskItem]
+//     func save(_ task: TaskItem) async
+//     func update(_ task: TaskItem) async
+//     func delete(id: UUID) async
+// }
+//
+// Domain이 이 Protocol을 정의하고,
+// Data 레이어가 구현합니다.
+// Presentation은 Protocol을 통해 Data에 접근합니다.
+// → 고수준(Domain)이 저수준(Data) 구현에 의존하지 않습니다.</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">의존성 역전 원칙 (DIP)</div>
+      <div class="concept-desc">고수준 모듈(UseCase)이 저수준 모듈(LocalRepository) 구현에 직접 의존하지 않습니다. 둘 다 추상화(Protocol)에 의존합니다. 실제 DB를 교체해도 Domain은 변경 없습니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">UseCase = Facade</div>
+      <div class="concept-desc"><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">AddTaskUseCase.execute()</code>는 중복 체크 → 저장이라는 복잡한 과정을 단순한 인터페이스 뒤로 숨깁니다. Presentation이 비즈니스 규칙을 알 필요가 없습니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">순수 Domain 레이어</div>
+      <div class="concept-desc">Domain 파일을 열면 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">import Foundation</code>만 있습니다. UIKit, SwiftUI, CoreData가 없어 macOS 테스트나 다른 플랫폼 이식이 쉽습니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Repository 패턴</div>
+      <div class="concept-desc">데이터가 UserDefaults에 있든, CoreData에 있든, REST API에 있든, UseCase는 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">fetchAll()</code>만 호출합니다. 저장소 교체가 Protocol 구현체 교체로 끝납니다.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="mvvm-c.html">
+      <span class="page-nav-hint">← PREV</span>
+      <span class="page-nav-name">04 — MVVM+C</span>
+    </a>
+    <a class="page-nav-btn right" href="redux.html">
+      <span class="page-nav-hint">NEXT →</span>
+      <span class="page-nav-name">06 — Redux</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'dark';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

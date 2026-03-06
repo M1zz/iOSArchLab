@@ -791,6 +791,20 @@ nav {
   border: 1px solid rgba(255,255,255,0.06);
 }
 
+/* ===== CARD LINK ===== */
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-blue);
+  text-decoration: none;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+.card-link:hover { opacity: 1; }
+
 /* ===== START/FINISH BADGE ===== */
 .badge-row { display: flex; gap: 8px; margin-top: 16px; }
 
@@ -928,6 +942,7 @@ html[data-theme="light"] body::before { opacity: 0; }
           <span class="pattern-tag">Delegate</span>
         </div>
         <div class="badge-row"><span class="badge start">Start — TODO 뼈대</span><span class="badge finish">Finish — 완성본</span></div>
+        <a class="card-link" href="mvc.html">코드 &amp; 설명 보기 →</a>
       </div>
 
       <!-- MVP -->
@@ -943,6 +958,7 @@ html[data-theme="light"] body::before { opacity: 0; }
           <span class="pattern-tag">Strategy</span>
         </div>
         <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+        <a class="card-link" href="mvp.html">코드 &amp; 설명 보기 →</a>
       </div>
 
       <!-- MVVM -->
@@ -958,6 +974,7 @@ html[data-theme="light"] body::before { opacity: 0; }
           <span class="pattern-tag">Command</span>
         </div>
         <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+        <a class="card-link" href="mvvm.html">코드 &amp; 설명 보기 →</a>
       </div>
 
       <!-- MVVM+C -->
@@ -974,6 +991,7 @@ html[data-theme="light"] body::before { opacity: 0; }
           <span class="pattern-tag">Builder</span>
         </div>
         <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+        <a class="card-link" href="mvvm-c.html">코드 &amp; 설명 보기 →</a>
       </div>
 
       <!-- Clean Architecture -->
@@ -991,6 +1009,7 @@ html[data-theme="light"] body::before { opacity: 0; }
           <span class="pattern-tag">Facade</span>
         </div>
         <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+        <a class="card-link" href="clean.html">코드 &amp; 설명 보기 →</a>
       </div>
 
       <!-- Redux -->
@@ -1008,6 +1027,7 @@ html[data-theme="light"] body::before { opacity: 0; }
           <span class="pattern-tag">Middleware</span>
         </div>
         <div class="badge-row"><span class="badge start">Start</span><span class="badge finish">Finish</span></div>
+        <a class="card-link" href="redux.html">코드 &amp; 설명 보기 →</a>
       </div>
 
     </div>

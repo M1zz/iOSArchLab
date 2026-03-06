@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MVP — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(177,140,255,0.08); --glow-b: rgba(255,110,180,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">← 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-purple);">02 — MVP</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-purple);">02 — ARCHITECTURE</div>
+    <h1 class="page-title"><em>MVP</em></h1>
+    <div class="page-fullname">Model — View — Presenter</div>
+    <p class="page-desc">View를 "멍청하게(Passive)" 만들고 Presenter가 모든 로직을 담당합니다. Protocol로 View와 Presenter를 분리하여 Mock View를 끼울 수 있어 단독 테스트가 가능해집니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">구조 다이어그램</div>
+      <div class="diagram-ascii">View &lt;—protocol—&gt; Presenter
+                       |
+                     Model
+
+View는 Passive:
+- 시키는 대로만 UI 업데이트
+- 로직 없음, 테스트 불필요
+
+Presenter:
+- 모든 비즈니스 로직 소유
+- View Protocol로만 통신
+- 단독 테스트 가능</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">MVC와의 차이</div>
+      <ul class="key-points">
+        <li>Controller → Presenter로 로직 이동</li>
+        <li>View가 Passive — 직접 로직 없음</li>
+        <li><code style="font-family:var(--font-mono); font-size:12px">TaskListViewProtocol</code>로 View 추상화</li>
+        <li>Mock View 주입으로 단독 테스트 가능</li>
+        <li>Strategy 패턴으로 정렬 교체 가능</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">내장 디자인 패턴</div>
+      <div class="pattern-pills">
+        <span class="pill purple">Observer</span>
+        <span class="pill blue">Strategy</span>
+      </div>
+      <p class="pill-note" style="margin-top:14px; font-size:13px; color: var(--text-secondary);">
+        <strong style="color:var(--accent-purple)">Observer</strong> — Presenter → View Protocol 통신. View가 Presenter를 관찰하는 구조.<br><br>
+        <strong style="color:var(--accent-blue)">Strategy</strong> — 정렬 전략(<code style="font-family:var(--font-mono); font-size:12px; color:var(--accent-cyan)">DateSort</code>, <code style="font-family:var(--font-mono); font-size:12px; color:var(--accent-cyan)">PrioritySort</code>)을 런타임에 교체.
+      </p>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('start', this)">Start (TODO 뼈대)</button>
+      <button class="code-tab" onclick="showTab('finish', this)">Finish (완성본)</button>
+    </div>
+
+    <div class="code-panel active" id="panel-start">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;02-MVP/Start/TaskListPresenter.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - MVP Presenter (Start)
+
+// Strategy 패턴: 정렬 전략
+protocol TaskSortStrategy {
+    func sort(_ tasks: [TaskItem]) -> [TaskItem]
+}
+
+// TODO: 구체적인 정렬 전략을 구현하세요
+// struct DateSortStrategy: TaskSortStrategy { ... }
+// struct PrioritySortStrategy: TaskSortStrategy { ... }
+
+final class TaskListPresenter {
+    weak var view: TaskListViewProtocol?
+    private var tasks: [TaskItem] = []
+    private var sortStrategy: TaskSortStrategy
+
+    init(sortStrategy: TaskSortStrategy) {
+        self.sortStrategy = sortStrategy
+    }
+
+    func viewDidLoad() {
+        // TODO: tasks를 로드하고 정렬 후 view에 전달
+    }
+
+    func didTapAdd() {
+        // TODO: view?.showAddTaskDialog()
+    }
+
+    func didAddTask(title: String) {
+        // TODO: 새 TaskItem 생성, 저장, 정렬, view 갱신
+    }
+
+    func didToggleTask(at index: Int) {
+        // TODO: 완료 상태 토글 후 view 업데이트
+    }
+
+    func didDeleteTask(at index: Int) {
+        // TODO: 삭제 후 view 업데이트
+    }
+
+    func didChangeSortStrategy(_ strategy: TaskSortStrategy) {
+        // TODO: 전략 교체 후 재정렬
+    }
+}</code></pre></div>
+    </div>
+
+    <div class="code-panel" id="panel-finish">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;02-MVP/Finish/TaskListPresenter.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - MVP Presenter (완성)
+
+// ---- Strategy 패턴 ----
+
+protocol TaskSortStrategy {
+    func sort(_ tasks: [TaskItem]) -> [TaskItem]
+}
+
+struct DateSortStrategy: TaskSortStrategy {
+    func sort(_ tasks: [TaskItem]) -> [TaskItem] {
+        tasks.sorted { $0.createdAt > $1.createdAt }
+    }
+}
+
+struct PrioritySortStrategy: TaskSortStrategy {
+    func sort(_ tasks: [TaskItem]) -> [TaskItem] {
+        tasks.sorted { $0.priority > $1.priority }
+    }
+}
+
+struct CompletionSortStrategy: TaskSortStrategy {
+    func sort(_ tasks: [TaskItem]) -> [TaskItem] {
+        tasks.sorted { !$0.isCompleted && $1.isCompleted }
+    }
+}
+
+// ---- Presenter ----
+
+final class TaskListPresenter {
+    weak var view: TaskListViewProtocol?
+    private var tasks: [TaskItem] = []
+    private var sortStrategy: TaskSortStrategy
+    private let storage = TaskStorage.shared
+
+    init(sortStrategy: TaskSortStrategy = DateSortStrategy()) {
+        self.sortStrategy = sortStrategy
+    }
+
+    func viewDidLoad() {
+        tasks = storage.loadAll()
+        refreshView()
+    }
+
+    func didTapAdd() { view?.showAddTaskDialog() }
+
+    func didAddTask(title: String) {
+        guard !title.trimmingCharacters(in: .whitespaces).isEmpty else {
+            view?.showError("Title cannot be empty"); return
+        }
+        let task = TaskItem(title: title)
+        tasks.insert(task, at: 0)
+        storage.saveAll(tasks)
+        refreshView()
+    }
+
+    func didToggleTask(at index: Int) {
+        guard index < tasks.count else { return }
+        tasks[index].isCompleted.toggle()
+        storage.saveAll(tasks)
+        refreshView()
+    }
+
+    func didDeleteTask(at index: Int) {
+        guard index < tasks.count else { return }
+        tasks.remove(at: index)
+        storage.saveAll(tasks)
+        refreshView()
+    }
+
+    func didChangeSortStrategy(_ strategy: TaskSortStrategy) {
+        self.sortStrategy = strategy
+        refreshView()
+    }
+
+    private func refreshView() {
+        view?.showTasks(sortStrategy.sort(tasks))
+    }
+}</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">Passive View</div>
+      <div class="concept-desc">View는 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">TaskListViewProtocol</code>을 구현하고, Presenter의 지시에만 반응합니다. 직접 판단하지 않아 테스트가 필요 없을 만큼 단순해집니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Strategy 패턴</div>
+      <div class="concept-desc"><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">TaskSortStrategy</code> protocol로 정렬 알고리즘을 캡슐화합니다. 런타임에 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">didChangeSortStrategy(_:)</code>로 교체할 수 있어 개방-폐쇄 원칙(OCP)을 따릅니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Protocol 기반 분리</div>
+      <div class="concept-desc">Presenter는 실제 View가 아닌 Protocol만 알고 있어, 테스트 시 Mock View를 주입할 수 있습니다. UIKit 없이 Presenter 로직만 단독으로 검증 가능합니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">weak var view</div>
+      <div class="concept-desc">Presenter가 View를 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">weak</code>로 참조해 순환 참조를 방지합니다. View가 해제되면 자동으로 nil이 됩니다.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="mvc.html">
+      <span class="page-nav-hint">← PREV</span>
+      <span class="page-nav-name">01 — MVC</span>
+    </a>
+    <a class="page-nav-btn right" href="mvvm.html">
+      <span class="page-nav-hint">NEXT →</span>
+      <span class="page-nav-name">03 — MVVM</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'dark';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

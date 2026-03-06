@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MVC — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(110,158,255,0.08); --glow-b: rgba(86,212,196,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">← 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a>
+      <span>/</span>
+      <span style="color: var(--accent-blue);">01 — MVC</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-blue);">01 — ARCHITECTURE</div>
+    <h1 class="page-title"><em>MVC</em></h1>
+    <div class="page-fullname">Model — View — Controller</div>
+    <p class="page-desc">Apple의 기본 패턴. 가장 직관적이지만 Controller가 비대해지는 "Massive VC" 문제를 직접 체감할 수 있습니다. 이후 아키텍처들이 이 문제를 어떻게 해결하는지 비교하는 출발점입니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- OVERVIEW -->
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">구조 다이어그램</div>
+      <div class="diagram-ascii">Model &lt;—&gt; Controller
+           |
+          View
+
+Controller가 모든 것을 소유:
+- Model 직접 접근
+- View 직접 조작
+- 사용자 이벤트 처리</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">핵심 학습 포인트</div>
+      <ul class="key-points">
+        <li>Apple 기본 패턴 — UIKit의 핵심 구조</li>
+        <li>Controller가 Model과 View를 모두 소유</li>
+        <li>"Massive View Controller" 문제 체감</li>
+        <li>테스트 작성의 어려움 직접 느끼기</li>
+        <li>다음 아키텍처 비교의 기준점</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">내장 디자인 패턴</div>
+      <div class="pattern-pills">
+        <span class="pill blue">Singleton</span>
+        <span class="pill cyan">Delegate</span>
+      </div>
+      <p class="pill-note" style="margin-top:14px; font-size:13px; color: var(--text-secondary);">
+        <strong style="color:var(--accent-blue)">Singleton</strong> — <code style="font-family:var(--font-mono); font-size:12px; color:var(--accent-cyan)">TaskStorage.shared</code>로 전역 저장소 접근.<br><br>
+        <strong style="color:var(--accent-cyan)">Delegate</strong> — <code style="font-family:var(--font-mono); font-size:12px; color:var(--accent-cyan)">UITableViewDelegate</code>로 이벤트 위임.
+      </p>
+    </div>
+  </div>
+
+  <!-- CODE -->
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('start', this)">Start (TODO 뼈대)</button>
+      <button class="code-tab" onclick="showTab('finish', this)">Finish (완성본)</button>
+    </div>
+
+    <div class="code-panel active" id="panel-start">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;01-MVC/Start/TaskListViewController.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import UIKit
+
+// MARK: - MVC Start
+// TODO: MVC 패턴으로 Task 목록 화면을 완성하세요.
+// 주목: Controller가 얼마나 커지는지 느껴보세요!
+
+class TaskListViewController: UITableViewController {
+
+    private var tasks: [TaskItem] = []
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Tasks (MVC)"
+        setupUI()
+        loadTasks()
+    }
+
+    private func setupUI() {
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            barButtonSystemItem: .add, target: self, action: #selector(addTapped))
+        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+    }
+
+    private func loadTasks() {
+        // TODO: TaskStorage.shared에서 tasks를 로드하고 tableView를 리로드하세요
+    }
+
+    @objc private func addTapped() {
+        // TODO: UIAlertController로 새 Task 추가 UI를 만드세요
+    }
+
+    // MARK: - TableView DataSource
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        // TODO: tasks.count 반환
+        return 0
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath)
+        // TODO: task의 title, priority emoji, 완료 상태를 표시하세요
+        return cell
+    }
+
+    // MARK: - TableView Delegate
+
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        // TODO: 완료 상태를 토글하세요
+    }
+
+    override func tableView(_ tableView: UITableView,
+                            commit editingStyle: UITableViewCell.EditingStyle,
+                            forRowAt indexPath: IndexPath) {
+        // TODO: 스와이프 삭제를 구현하세요
+    }
+}</code></pre></div>
+    </div>
+
+    <div class="code-panel" id="panel-finish">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;01-MVC/Finish/TaskStorage.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - Singleton 패턴 (완성)
+
+final class TaskStorage {
+    static let shared = TaskStorage()  // ← Singleton
+    private init() {}
+
+    private let key = "mvc_tasks"
+    private let defaults = UserDefaults.standard
+
+    func loadAll() -> [TaskItem] {
+        guard let data = defaults.data(forKey: key),
+              let tasks = try? JSONDecoder().decode([TaskItem].self, from: data)
+        else { return TaskItem.samples }
+        return tasks
+    }
+
+    func saveAll(_ tasks: [TaskItem]) {
+        if let data = try? JSONEncoder().encode(tasks) {
+            defaults.set(data, forKey: key)
+        }
+    }
+
+    func add(_ task: TaskItem) {
+        var tasks = loadAll(); tasks.insert(task, at: 0); saveAll(tasks)
+    }
+
+    func update(_ task: TaskItem) {
+        var tasks = loadAll()
+        if let idx = tasks.firstIndex(where: { $0.id == task.id }) { tasks[idx] = task }
+        saveAll(tasks)
+    }
+
+    func delete(id: UUID) {
+        var tasks = loadAll(); tasks.removeAll { $0.id == id }; saveAll(tasks)
+    }
+}</code></pre></div>
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;01-MVC/Finish/TaskListViewController.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import UIKit
+
+// MARK: - MVC Finish (완성본)
+// 주목: Controller가 Model 접근 + View 설정 + 사용자 인터랙션을 모두 처리
+
+class TaskListViewController: UITableViewController {
+
+    private var tasks: [TaskItem] = []
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Tasks (MVC)"
+        setupUI()
+        loadTasks()
+    }
+
+    private func setupUI() {
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            barButtonSystemItem: .add, target: self, action: #selector(addTapped))
+        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+    }
+
+    private func loadTasks() {
+        tasks = TaskStorage.shared.loadAll()
+        tableView.reloadData()
+    }
+
+    @objc private func addTapped() {
+        let alert = UIAlertController(title: "New Task", message: nil, preferredStyle: .alert)
+        alert.addTextField { $0.placeholder = "Task title" }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Add", style: .default) { [weak self] _ in
+            guard let title = alert.textFields?.first?.text, !title.isEmpty else { return }
+            TaskStorage.shared.add(TaskItem(title: title))
+            self?.loadTasks()
+        })
+        present(alert, animated: true)
+    }
+
+    override func tableView(_ tv: UITableView, numberOfRowsInSection s: Int) -> Int { tasks.count }
+
+    override func tableView(_ tv: UITableView, cellForRowAt ip: IndexPath) -> UITableViewCell {
+        let cell = tv.dequeueReusableCell(withIdentifier: "cell", for: ip)
+        let task = tasks[ip.row]
+        cell.textLabel?.text = "\(task.priority.emoji) \(task.title)"
+        cell.textLabel?.textColor = task.isCompleted ? .secondaryLabel : .label
+        cell.accessoryType = task.isCompleted ? .checkmark : .none
+        return cell
+    }
+
+    override func tableView(_ tv: UITableView, didSelectRowAt ip: IndexPath) {
+        tv.deselectRow(at: ip, animated: true)
+        tasks[ip.row].isCompleted.toggle()
+        TaskStorage.shared.update(tasks[ip.row])
+        tv.reloadRows(at: [ip], with: .automatic)
+    }
+
+    override func tableView(_ tv: UITableView, commit style: UITableViewCell.EditingStyle, forRowAt ip: IndexPath) {
+        guard style == .delete else { return }
+        let id = tasks[ip.row].id
+        tasks.remove(at: ip.row)
+        TaskStorage.shared.delete(id: id)
+        tv.deleteRows(at: [ip], with: .fade)
+    }
+}</code></pre></div>
+    </div>
+  </div>
+
+  <!-- CONCEPTS -->
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">Singleton 패턴</div>
+      <div class="concept-desc"><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">TaskStorage.shared</code>는 앱 전체에서 하나의 인스턴스만 존재합니다. <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">private init()</code>으로 외부 생성을 막고, <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">static let shared</code>로 전역 접근점을 제공합니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Delegate 패턴</div>
+      <div class="concept-desc">UITableView가 자신의 데이터 소스/이벤트를 Controller에 위임합니다. <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">didSelectRowAt</code>, <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">numberOfRowsInSection</code> 등이 Delegate 메서드입니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Massive VC 문제</div>
+      <div class="concept-desc">완성된 Controller를 보면 UI 설정, 데이터 로드, 비즈니스 로직, 네트워크 요청이 한 파일에 모입니다. 앱이 커질수록 유지보수가 급격히 어려워집니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">테스트 어려움</div>
+      <div class="concept-desc">Controller가 UIKit에 강하게 결합되어 있어 비즈니스 로직만 단독으로 테스트할 수 없습니다. MVP/MVVM이 이 문제를 Protocol로 해결합니다.</div>
+    </div>
+  </div>
+
+  <!-- COMPARE -->
+  <div class="section-label">MVC vs 다음 아키텍처</div>
+  <div class="compare-box">
+    <div class="compare-row header">
+      <div class="compare-cell">항목</div>
+      <div class="compare-cell">MVC</div>
+      <div class="compare-cell">MVP / MVVM</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell row-label">비즈니스 로직 위치</div>
+      <div class="compare-cell bad">Controller 내부</div>
+      <div class="compare-cell good">Presenter / ViewModel 분리</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell row-label">View 독립성</div>
+      <div class="compare-cell bad">Controller가 직접 조작</div>
+      <div class="compare-cell good">Protocol / Binding으로 분리</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell row-label">단독 테스트</div>
+      <div class="compare-cell bad">UIKit 의존 — 어려움</div>
+      <div class="compare-cell good">Mock View로 쉽게 가능</div>
+    </div>
+  </div>
+
+  <!-- PAGE NAV -->
+  <div class="page-nav">
+    <div class="page-nav-spacer"></div>
+    <a class="page-nav-btn right" href="mvp.html">
+      <span class="page-nav-hint">NEXT →</span>
+      <span class="page-nav-name">02 — MVP</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  // Theme
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'dark';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  // Tabs
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  // Highlight
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

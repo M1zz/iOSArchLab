@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MVVM+Coordinator — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(125,214,149,0.08); --glow-b: rgba(86,212,196,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">← 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-green);">04 — MVVM+Coordinator</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-green);">04 — ARCHITECTURE</div>
+    <h1 class="page-title"><em>MVVM+C</em></h1>
+    <div class="page-fullname">MVVM + Coordinator Pattern</div>
+    <p class="page-desc">화면 전환 로직을 Coordinator가 전담합니다. ViewModel은 비즈니스 로직에만 집중하고, 딥링크나 복잡한 네비게이션도 Coordinator 하나에서 관리합니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">구조 다이어그램</div>
+      <div class="diagram-ascii">Coordinator
+  ├── path (NavigationPath)
+  ├── sheet (AppRoute?)
+  └── buildView(for:)  ← Builder
+
+  manages
+     |
+  ViewModel ——binds——&gt; View
+     |
+  "detailRequested"만 호출
+  실제 push/present는
+  Coordinator가 담당</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">MVVM과의 차이</div>
+      <ul class="key-points">
+        <li>ViewModel에서 화면 전환 코드 제거</li>
+        <li>Coordinator가 NavigationPath 소유</li>
+        <li>딥링크 처리가 Coordinator 하나에 집중</li>
+        <li>Builder 패턴으로 View 조립 분리</li>
+        <li>AppRoute enum으로 화면을 타입 안전하게 정의</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">내장 디자인 패턴</div>
+      <div class="pattern-pills">
+        <span class="pill green">Coordinator</span>
+        <span class="pill blue">Builder</span>
+      </div>
+      <p class="pill-note" style="margin-top:14px; font-size:13px; color: var(--text-secondary);">
+        <strong style="color:var(--accent-green)">Coordinator</strong> — 화면 전환 로직을 하나의 객체에 집중. ViewModel이 네비게이션을 몰라도 됩니다.<br><br>
+        <strong style="color:var(--accent-blue)">Builder</strong> — <code style="font-family:var(--font-mono); font-size:12px; color:var(--accent-cyan)">buildView(for:)</code>가 route에 맞는 View를 조립합니다.
+      </p>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('finish', this)">Finish (완성본)</button>
+    </div>
+
+    <div class="code-panel active" id="panel-finish">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;04-MVVM-Coordinator/Finish/AppCoordinator.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import SwiftUI
+
+// MARK: - Coordinator (완성)
+
+enum AppRoute: Hashable, Identifiable {
+    case taskDetail(TaskItem)
+    case addTask
+
+    var id: String {
+        switch self {
+        case .taskDetail(let t): "detail-\(t.id)"
+        case .addTask: "add"
+        }
+    }
+}
+
+@MainActor
+final class AppCoordinator: ObservableObject {
+    @Published var path = NavigationPath()
+    @Published var sheet: AppRoute? = nil
+
+    // 화면 전환 API — ViewModel은 이것만 호출
+    func push(_ route: AppRoute) { path.append(route) }
+    func pop() { guard !path.isEmpty else { return }; path.removeLast() }
+    func present(_ route: AppRoute) { sheet = route }
+    func dismissSheet() { sheet = nil }
+
+    // Builder 패턴: route에 맞는 View를 여기서 조립
+    @ViewBuilder
+    func buildView(for route: AppRoute) -> some View {
+        switch route {
+        case .taskDetail(let task): TaskDetailView(task: task)
+        case .addTask: Text("Add Task Sheet")
+        }
+    }
+}
+
+// ---- Root View ----
+
+struct CoordinatorView: View {
+    @StateObject private var coordinator = AppCoordinator()
+    @StateObject private var viewModel = TaskListViewModel()
+
+    var body: some View {
+        NavigationStack(path: $coordinator.path) {
+            CoordTaskListView(viewModel: viewModel, coordinator: coordinator)
+                .navigationDestination(for: AppRoute.self) { coordinator.buildView(for: $0) }
+        }
+        .sheet(item: $coordinator.sheet) { coordinator.buildView(for: $0) }
+        .environmentObject(coordinator)
+    }
+}
+
+// ---- Task List View ----
+
+struct CoordTaskListView: View {
+    @ObservedObject var viewModel: TaskListViewModel
+    @ObservedObject var coordinator: AppCoordinator
+
+    var body: some View {
+        List(viewModel.filteredTasks) { task in
+            // ViewModel은 "detailRequested"만 알고,
+            // 실제 push는 Coordinator가 처리
+            Button { coordinator.push(.taskDetail(task)) } label: {
+                Text("\(task.priority.emoji) \(task.title)")
+            }
+        }
+        .navigationTitle("Tasks (MVVM+C)")
+        .toolbar {
+            Button { coordinator.present(.addTask) } label: {
+                Image(systemName: "plus")
+            }
+        }
+    }
+}
+
+// ---- Detail View ----
+
+struct TaskDetailView: View {
+    let task: TaskItem
+    @EnvironmentObject var coordinator: AppCoordinator
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text(task.title).font(.title)
+            Text(task.priority.emoji + " " + task.priority.label)
+            Text(task.isCompleted ? "Completed" : "Pending")
+                .foregroundStyle(task.isCompleted ? .green : .orange)
+            Button("Go Back") { coordinator.pop() }
+        }.navigationTitle("Detail")
+    }
+}</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">Coordinator 패턴</div>
+      <div class="concept-desc">화면 전환의 "누가, 어디로, 어떻게" 를 Coordinator 하나에 모읍니다. ViewModel이 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">NavigationLink</code>나 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">sheet</code>를 직접 몰라도 됩니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">NavigationPath</div>
+      <div class="concept-desc">SwiftUI의 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">NavigationPath</code>는 타입 이레이저(type-erased) 스택입니다. Coordinator가 이 스택을 소유하고 push/pop을 담당합니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">AppRoute enum</div>
+      <div class="concept-desc">가능한 모든 화면을 enum case로 정의합니다. 컴파일 타임에 존재하지 않는 화면으로 이동하는 실수를 방지하고, 딥링크 매핑도 한 곳에서 처리합니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Builder 패턴</div>
+      <div class="concept-desc"><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">buildView(for:)</code>가 route를 받아 알맞은 View를 조립합니다. 새 화면 추가 시 Coordinator의 switch case 하나만 추가하면 됩니다.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="mvvm.html">
+      <span class="page-nav-hint">← PREV</span>
+      <span class="page-nav-name">03 — MVVM</span>
+    </a>
+    <a class="page-nav-btn right" href="clean.html">
+      <span class="page-nav-hint">NEXT →</span>
+      <span class="page-nav-name">05 — Clean</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'dark';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

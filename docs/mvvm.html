@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MVVM — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(255,166,86,0.08); --glow-b: rgba(110,158,255,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-orange), var(--accent-red)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">← 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-orange);">03 — MVVM</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-orange);">03 — ARCHITECTURE</div>
+    <h1 class="page-title"><em>MVVM</em></h1>
+    <div class="page-fullname">Model — View — ViewModel</div>
+    <p class="page-desc">Combine의 <code style="font-family:var(--font-mono); font-size:14px; color:var(--accent-cyan)">@Published</code>로 데이터를 자동 바인딩합니다. SwiftUI와 궁합이 최고이며, Command 패턴으로 Undo까지 지원합니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">구조 다이어그램</div>
+      <div class="diagram-ascii">View &lt;—@Published—&gt; ViewModel
+                        |
+                      Model
+
+ViewModel:
+- @Published로 상태 발행
+- View가 자동으로 반응 (선언형)
+- UIKit 의존 없음
+
+Combine Pipeline:
+$tasks
+  .combineLatest($searchText, $filter)
+  .map { ... filter ... }
+  .assign(to: &$filteredTasks)</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">MVP와의 차이</div>
+      <ul class="key-points">
+        <li>MVP: Presenter가 View를 직접 호출 (명령형)</li>
+        <li>MVVM: @Published 상태를 View가 자동 구독</li>
+        <li>Combine 파이프라인으로 검색+필터 처리</li>
+        <li>Command 패턴으로 Undo/Redo 지원</li>
+        <li>SwiftUI와 자연스럽게 통합</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">내장 디자인 패턴</div>
+      <div class="pattern-pills">
+        <span class="pill orange">Factory Method</span>
+        <span class="pill blue">Command</span>
+      </div>
+      <p class="pill-note" style="margin-top:14px; font-size:13px; color: var(--text-secondary);">
+        <strong style="color:var(--accent-orange)">Factory Method</strong> — <code style="font-family:var(--font-mono); font-size:12px; color:var(--accent-cyan)">TaskItem</code> 생성 로직을 캡슐화.<br><br>
+        <strong style="color:var(--accent-blue)">Command</strong> — <code style="font-family:var(--font-mono); font-size:12px; color:var(--accent-cyan)">ToggleCommand</code>, <code style="font-family:var(--font-mono); font-size:12px; color:var(--accent-cyan)">DeleteCommand</code>로 Undo 스택 구현.
+      </p>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('finish', this)">Finish (완성본)</button>
+    </div>
+
+    <div class="code-panel active" id="panel-finish">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;03-MVVM/Finish/TaskListViewModel.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+import Combine
+
+// MARK: - MVVM ViewModel (완성)
+
+protocol TaskCommand {
+    func execute()
+    func undo()
+}
+
+@MainActor
+final class TaskListViewModel: ObservableObject {
+    @Published var tasks: [TaskItem] = []
+    @Published var searchText = ""
+    @Published var filterPriority: TaskItem.Priority? = nil
+    @Published var filteredTasks: [TaskItem] = []
+    @Published var showAddSheet = false
+
+    private var commandHistory: [any TaskCommand] = []
+    private var cancellables = Set&lt;AnyCancellable&gt;()
+    private let storage = TaskStorage.shared
+
+    init() {
+        tasks = storage.loadAll()
+        setupFilterPipeline()
+    }
+
+    // Combine 파이프라인: 검색 + 필터를 자동으로 처리
+    private func setupFilterPipeline() {
+        $tasks.combineLatest($searchText, $filterPriority)
+            .map { tasks, search, priority in
+                tasks.filter { task in
+                    let matchSearch = search.isEmpty ||
+                        task.title.localizedCaseInsensitiveContains(search)
+                    let matchPriority = priority == nil || task.priority == priority
+                    return matchSearch && matchPriority
+                }
+            }
+            .assign(to: &$filteredTasks)
+    }
+
+    func addTask(title: String, priority: TaskItem.Priority = .medium) {
+        let task = TaskItem(title: title, priority: priority)
+        tasks.insert(task, at: 0)
+        storage.saveAll(tasks)
+    }
+
+    // Command 패턴: 액션을 객체로 캡슐화 → Undo 가능
+    func toggleTask(_ task: TaskItem) {
+        guard let idx = tasks.firstIndex(where: { $0.id == task.id }) else { return }
+        let cmd = ToggleCommand(viewModel: self, index: idx)
+        cmd.execute()
+        commandHistory.append(cmd)
+    }
+
+    func deleteTask(_ task: TaskItem) {
+        guard let idx = tasks.firstIndex(where: { $0.id == task.id }) else { return }
+        let cmd = DeleteCommand(viewModel: self, index: idx, task: task)
+        cmd.execute()
+        commandHistory.append(cmd)
+    }
+
+    func undo() {
+        guard let last = commandHistory.popLast() else { return }
+        last.undo()
+    }
+
+    var canUndo: Bool { !commandHistory.isEmpty }
+
+    // ---- Command 구현체 ----
+
+    final class ToggleCommand: TaskCommand {
+        let vm: TaskListViewModel; let index: Int
+        init(viewModel: TaskListViewModel, index: Int) { self.vm = viewModel; self.index = index }
+        func execute() { vm.tasks[index].isCompleted.toggle(); vm.storage.saveAll(vm.tasks) }
+        func undo() { execute() }  // 토글은 역연산이 동일
+    }
+
+    final class DeleteCommand: TaskCommand {
+        let vm: TaskListViewModel; let index: Int; let task: TaskItem
+        init(viewModel: TaskListViewModel, index: Int, task: TaskItem) {
+            self.vm = viewModel; self.index = index; self.task = task
+        }
+        func execute() { vm.tasks.remove(at: index); vm.storage.saveAll(vm.tasks) }
+        func undo() { vm.tasks.insert(task, at: min(index, vm.tasks.count)); vm.storage.saveAll(vm.tasks) }
+    }
+}</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">@Published 데이터 바인딩</div>
+      <div class="concept-desc">프로퍼티에 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">@Published</code>를 붙이면 Combine Publisher가 자동 생성됩니다. SwiftUI View는 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">@ObservedObject</code>로 구독하여 값 변경 시 자동 리렌더링합니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Combine 파이프라인</div>
+      <div class="concept-desc"><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">combineLatest</code>로 여러 Publisher를 합치고 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">map</code>으로 변환합니다. 검색 텍스트나 필터가 바뀔 때마다 자동으로 filteredTasks가 업데이트됩니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Command 패턴 + Undo</div>
+      <div class="concept-desc">사용자의 액션을 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">execute()</code> / <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">undo()</code>를 가진 객체로 캡슐화합니다. 히스토리 스택에 쌓아 두었다가 역순으로 실행하면 Undo가 됩니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">@MainActor</div>
+      <div class="concept-desc">UI 업데이트는 반드시 메인 스레드에서 실행되어야 합니다. <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">@MainActor</code>를 클래스에 붙이면 모든 메서드가 자동으로 메인 스레드에서 실행됩니다.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="mvp.html">
+      <span class="page-nav-hint">← PREV</span>
+      <span class="page-nav-name">02 — MVP</span>
+    </a>
+    <a class="page-nav-btn right" href="mvvm-c.html">
+      <span class="page-nav-hint">NEXT →</span>
+      <span class="page-nav-name">04 — MVVM+C</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'dark';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>
