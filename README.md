@@ -108,7 +108,7 @@ iOSArchLab/
 ## 🔧 시작하기
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/iOSArchLab.git
+git clone https://github.com/M1zz/iOSArchLab.git
 cd iOSArchLab
 open 01-MVC/Start/    # 여기서부터 시작!
 ```
@@ -119,7 +119,7 @@ open 01-MVC/Start/    # 여기서부터 시작!
 
 이 프로젝트의 전체 구조를 시각적으로 정리한 페이지:
 
-👉 **[https://YOUR_USERNAME.github.io/iOSArchLab](https://YOUR_USERNAME.github.io/iOSArchLab)**
+👉 **[https://m1zz.github.io/iOSArchLab](https://m1zz.github.io/iOSArchLab)**
 
 ## 📋 Requirements
 
