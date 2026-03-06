@@ -199,51 +199,6 @@ section { padding: 100px 0; position: relative; }
   letter-spacing: 1px;
 }
 
-/* floating architecture diagram */
-.hero-diagram {
-  position: absolute;
-  right: -40px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 420px;
-  opacity: 0;
-  animation: floatIn 1.2s ease 1s forwards;
-}
-
-@media (max-width: 1024px) { .hero-diagram { display: none; } }
-
-.diagram-node {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 14px 20px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  margin-bottom: 8px;
-  position: relative;
-  transition: all 0.3s ease;
-}
-
-.diagram-node:hover {
-  border-color: var(--accent-blue);
-  box-shadow: 0 0 20px rgba(110,158,255,0.1);
-  transform: translateX(-4px);
-}
-
-.diagram-node .tag {
-  font-size: 10px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  margin-left: 8px;
-  font-weight: 600;
-}
-
-.diagram-arrow {
-  text-align: center;
-  color: var(--text-dim);
-  font-size: 18px;
-  padding: 4px 0;
-}
 
 /* ===== SECTION HEADERS ===== */
 .section-header {
@@ -805,10 +760,6 @@ nav {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes floatIn {
-  from { opacity: 0; transform: translate(40px, -50%); }
-  to { opacity: 1; transform: translate(0, -50%); }
-}
 
 .reveal {
   opacity: 0;
@@ -931,19 +882,6 @@ html[data-theme="light"] body::before { opacity: 0; }
       </div>
     </div>
 
-    <div class="hero-diagram">
-      <div class="diagram-node">
-        📱 Presentation <span class="tag" style="background:rgba(110,158,255,0.15);color:var(--accent-blue);">Views + VM</span>
-      </div>
-      <div class="diagram-arrow">↓ depends on</div>
-      <div class="diagram-node">
-        ⚙️ Domain <span class="tag" style="background:rgba(86,212,196,0.15);color:var(--accent-cyan);">Pure Logic</span>
-      </div>
-      <div class="diagram-arrow">↑ implements</div>
-      <div class="diagram-node">
-        💾 Data <span class="tag" style="background:rgba(255,166,86,0.15);color:var(--accent-orange);">API + Storage</span>
-      </div>
-    </div>
   </div>
 </section>
 
