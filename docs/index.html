@@ -8,37 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg-deep: #0a0a0f;
-  --bg-card: #12121a;
-  --bg-card-hover: #1a1a28;
-  --bg-code: #1e1e2e;
-  --text-primary: #e8e6e3;
-  --text-secondary: #8b8a97;
-  --text-dim: #55546b;
-  --accent-blue: #6e9eff;
-  --accent-cyan: #56d4c4;
-  --accent-orange: #ffa656;
-  --accent-pink: #ff6eb4;
-  --accent-purple: #b18cff;
-  --accent-green: #7dd695;
-  --accent-red: #ff6b6b;
-  --border: #222233;
-  --border-glow: rgba(110,158,255,0.15);
-  --radius: 16px;
-  --radius-sm: 10px;
-  --font-display: 'Playfair Display', serif;
-  --font-body: 'Noto Sans KR', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  /* surface overlays */
-  --nav-bg: rgba(10,10,15,0.82);
-  --nav-border: rgba(255,255,255,0.04);
-  --surface-hover: rgba(255,255,255,0.02);
-  --surface-faint: rgba(255,255,255,0.015);
-  --surface-line: rgba(255,255,255,0.03);
-  --diagram-border: rgba(255,255,255,0.04);
-}
-
-[data-theme="light"] {
   --bg-deep: #f4f4fb;
   --bg-card: #ffffff;
   --bg-card-hover: #eeeef8;
@@ -55,12 +24,43 @@
   --accent-red: #d94040;
   --border: #dcdcf0;
   --border-glow: rgba(74,126,224,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Noto Sans KR', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  /* surface overlays */
   --nav-bg: rgba(244,244,251,0.88);
   --nav-border: rgba(0,0,0,0.07);
   --surface-hover: rgba(0,0,0,0.025);
   --surface-faint: rgba(0,0,0,0.015);
   --surface-line: rgba(0,0,0,0.04);
   --diagram-border: rgba(0,0,0,0.06);
+}
+
+[data-theme="dark"] {
+  --bg-deep: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-card-hover: #1a1a28;
+  --bg-code: #1e1e2e;
+  --text-primary: #e8e6e3;
+  --text-secondary: #8b8a97;
+  --text-dim: #55546b;
+  --accent-blue: #6e9eff;
+  --accent-cyan: #56d4c4;
+  --accent-orange: #ffa656;
+  --accent-pink: #ff6eb4;
+  --accent-purple: #b18cff;
+  --accent-green: #7dd695;
+  --accent-red: #ff6b6b;
+  --border: #222233;
+  --border-glow: rgba(110,158,255,0.15);
+  --nav-bg: rgba(10,10,15,0.82);
+  --nav-border: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.02);
+  --surface-faint: rgba(255,255,255,0.015);
+  --surface-line: rgba(255,255,255,0.03);
+  --diagram-border: rgba(255,255,255,0.04);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -87,12 +87,14 @@ body::before {
 }
 
 /* ===== SELECTION ===== */
-::selection { background: rgba(110,158,255,0.3); color: #fff; }
+::selection { background: rgba(74,126,224,0.3); color: #18182a; }
+[data-theme="dark"] ::selection { background: rgba(110,158,255,0.3); color: #fff; }
 
 /* ===== SCROLLBAR ===== */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg-deep); }
-::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: #bbb; border-radius: 3px; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #333; }
 
 /* ===== LAYOUT ===== */
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
@@ -419,14 +421,154 @@ section { padding: 100px 0; position: relative; }
 .file-tree .swift { color: var(--accent-blue); }
 .file-tree .guide { color: var(--accent-green); }
 
+/* ===== PATTERN TOPICS GRID ===== */
+.pattern-topics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 768px) { .pattern-topics-grid { grid-template-columns: 1fr; } }
+
+.pattern-topic-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.pattern-topic-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+.pattern-topic-card[data-accent="blue"]::before { background: var(--accent-blue); }
+.pattern-topic-card[data-accent="purple"]::before { background: var(--accent-purple); }
+.pattern-topic-card[data-accent="orange"]::before { background: var(--accent-orange); }
+.pattern-topic-card[data-accent="green"]::before { background: var(--accent-green); }
+.pattern-topic-card[data-accent="pink"]::before { background: var(--accent-pink); }
+.pattern-topic-card[data-accent="cyan"]::before { background: var(--accent-cyan); }
+.pattern-topic-card[data-accent="red"]::before { background: var(--accent-red); }
+
+.pattern-topic-card:hover {
+  border-color: var(--accent-blue);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.pt-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  background: var(--bg-code);
+  color: var(--accent-blue);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.pt-content { flex: 1; min-width: 0; }
+
+.pt-name {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.pt-question {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.pt-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.pt-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface-hover);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.pt-tag.arch {
+  background: rgba(110,158,255,0.08);
+  color: var(--accent-blue);
+  border-color: rgba(110,158,255,0.2);
+}
+
+.pt-tag.pattern {
+  background: rgba(177,140,255,0.08);
+  color: var(--accent-purple);
+  border-color: rgba(177,140,255,0.2);
+}
+
+.pt-arrow {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--text-dim);
+  transition: color 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+
+.pattern-topic-card:hover .pt-arrow {
+  color: var(--accent-blue);
+  transform: translateX(4px);
+}
+
 /* ===== DESIGN PATTERNS SECTION ===== */
 .dp-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
 }
 
-@media (max-width: 900px) { .dp-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .dp-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .dp-grid { grid-template-columns: 1fr; } }
+
+a.dp-item-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+a.dp-item-link:hover {
+  background: var(--surface-hover);
+}
+
+a.dp-item-link:hover .dp-item-name {
+  color: var(--accent-blue);
+}
+
+a.dp-item-link .dp-item-desc {
+  color: var(--accent-blue);
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+a.dp-item-link:hover .dp-item-desc {
+  opacity: 1;
+}
 
 .dp-group {
   background: var(--bg-card);
@@ -859,7 +1001,131 @@ nav, .flow-node, .path-step, .diagram-node, .code-hint {
   transform: scale(1.08);
 }
 
-html[data-theme="light"] body::before { opacity: 0; }
+body::before { opacity: 0; }
+[data-theme="dark"] body::before { opacity: 1; }
+
+/* ===== WHY SECTION (STAGE JOURNEY) ===== */
+.why-section { padding: 100px 0 60px; }
+
+.why-stage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.why-stage {
+  position: relative;
+  padding: 40px 0 40px 80px;
+  border-left: 2px solid var(--border);
+  margin-left: 20px;
+}
+
+.why-stage:last-child { border-left-color: transparent; padding-bottom: 0; }
+
+.why-stage-icon {
+  position: absolute;
+  left: -22px;
+  top: 40px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border: 3px solid var(--bg-deep);
+  z-index: 2;
+}
+
+.why-stage-icon.pain { background: linear-gradient(135deg, var(--accent-red), var(--accent-orange)); }
+.why-stage-icon.learn { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); }
+.why-stage-icon.achieve { background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan)); }
+.why-stage-icon.next { background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); }
+
+.why-stage-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.why-stage-label.pain { color: var(--accent-red); }
+.why-stage-label.learn { color: var(--accent-blue); }
+.why-stage-label.achieve { color: var(--accent-green); }
+.why-stage-label.next { color: var(--accent-purple); }
+
+.why-stage-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+
+.why-stage-body {
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.why-symptoms {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.why-symptoms li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.why-symptoms li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+
+.why-symptoms.pain li::before { background: var(--accent-red); }
+.why-symptoms.learn li::before { background: var(--accent-blue); }
+.why-symptoms.achieve li::before { background: var(--accent-green); }
+.why-symptoms.next li::before { background: var(--accent-purple); }
+
+.why-cta {
+  text-align: center;
+  margin-top: 48px;
+}
+
+.why-cta-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.why-cta-sub {
+  font-size: 14px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 768px) {
+  .why-stage { padding: 32px 0 32px 48px; margin-left: 16px; }
+  .why-stage-icon { left: -18px; width: 34px; height: 34px; font-size: 16px; }
+}
+
 </style>
 </head>
 <body>
@@ -868,6 +1134,7 @@ html[data-theme="light"] body::before { opacity: 0; }
 <nav>
   <div class="nav-logo"><span>iOS</span>ArchLab</div>
   <ul class="nav-links">
+    <li><a href="#why">Why</a></li>
     <li><a href="#architectures">Architectures</a></li>
     <li><a href="#patterns">Patterns</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
@@ -887,18 +1154,99 @@ html[data-theme="light"] body::before { opacity: 0; }
       <h1>Architecture &<br><em>Design Patterns</em></h1>
       <p class="hero-desc">
         동일한 Task Manager 앱을 6가지 아키텍처로 구현하고,
-        12가지 디자인 패턴을 직접 체험하는 종합 학습 프로젝트.
+        10가지 핵심 디자인 패턴을 iOS에 특화하여 학습하는 종합 프로젝트.
         모든 모듈은 <span class="code-hint">Start</span> → <span class="code-hint">Finish</span> 구조입니다.
       </p>
       <div class="hero-stats">
         <div><div class="hero-stat-num">6</div><div class="hero-stat-label">Architectures</div></div>
-        <div><div class="hero-stat-num">12</div><div class="hero-stat-label">Design Patterns</div></div>
+        <div><div class="hero-stat-num">10</div><div class="hero-stat-label">Design Patterns</div></div>
         <div><div class="hero-stat-num">38</div><div class="hero-stat-label">Swift Files</div></div>
       </div>
     </div>
 
   </div>
 </section>
+
+<!-- WHY THIS LAB -->
+<section id="why" class="why-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-number">00 — WHY THIS LAB</div>
+      <h2 class="section-title">코드가 스파게티가 됐다</h2>
+      <p class="section-desc">기능이 늘수록 파일이 1000줄이 넘고, 하나를 수정하면 다른 곳이 깨지고, 재사용은 꿈도 못 꿉니다. 이 Lab은 바로 그 고통에서 시작합니다.</p>
+    </div>
+
+    <div class="why-stage-grid reveal">
+
+      <div class="why-stage">
+        <div class="why-stage-icon pain">&#x1F35D;</div>
+        <div class="why-stage-label pain">PAIN POINT</div>
+        <div class="why-stage-title">마주치는 문제</div>
+        <div class="why-stage-body">
+          <ul class="why-symptoms pain">
+            <li>ViewController가 1000줄을 넘기고, 어디를 고쳐야 할지 모릅니다</li>
+            <li>한 곳을 수정하면 예상치 못한 곳이 깨집니다</li>
+            <li>같은 로직을 복붙하고 있지만, 재사용할 구조가 없습니다</li>
+            <li>테스트를 쓰고 싶은데, 모든 것이 엮여 있어 불가능합니다</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="why-stage">
+        <div class="why-stage-icon learn">&#x1F3AF;</div>
+        <div class="why-stage-label learn">WHAT YOU LEARN</div>
+        <div class="why-stage-title">이 Lab에서 배우는 것</div>
+        <div class="why-stage-body">
+          <ul class="why-symptoms learn">
+            <li>SOLID 원칙과 Protocol로 책임을 분리하는 설계</li>
+            <li>10가지 디자인 패턴을 iOS 실전 코드로 체득</li>
+            <li>MVC에서 Redux까지, 6가지 아키텍처의 실제 차이</li>
+            <li>같은 앱을 다른 구조로 구현하며 "왜 이 패턴인가"를 이해</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="why-stage">
+        <div class="why-stage-icon achieve">&#x2705;</div>
+        <div class="why-stage-label achieve">AFTER THIS LAB</div>
+        <div class="why-stage-title">이 단계를 마친 당신</div>
+        <div class="why-stage-body">
+          <ul class="why-symptoms achieve">
+            <li>코드를 책임 단위로 나눌 수 있습니다</li>
+            <li>MVVM으로 구조를 잡고, Protocol로 의존성을 분리합니다</li>
+            <li>수정해도 다른 곳이 안 깨지는 코드를 짭니다</li>
+            <li>팀 프로젝트에서 PR 리뷰를 줄 수 있는 수준입니다</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="why-stage">
+        <div class="why-stage-icon next">&#x1F6A7;</div>
+        <div class="why-stage-label next">BUT STILL</div>
+        <div class="why-stage-title">하지만 아직</div>
+        <div class="why-stage-body">
+          <ul class="why-symptoms next">
+            <li>앱이 크래시 나는데 원인을 모릅니다</li>
+            <li>deinit이 안 불리고, 메모리가 계속 늘어갑니다</li>
+            <li>구조는 좋은데 앱이 죽습니다</li>
+          </ul>
+          <p style="margin-top:16px; font-size:14px; color:var(--text-dim); font-style:italic;">
+            자전거를 탈 수 있게 됐습니다. 하지만 체인이 끊어지면 고칠 줄 모릅니다.<br>
+            &rarr; 다음 단계 (메모리 관리, Concurrency, Instruments)가 필요한 이유입니다.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="why-cta reveal">
+      <div class="why-cta-text">지금 당신이 여기 있다면, 이 Lab이 답입니다.</div>
+      <div class="why-cta-sub">Start &rarr; Finish 구조로, 직접 부딪히며 배웁니다.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
 
 <!-- FLOW -->
 <section class="flow-section" style="padding: 40px 0;">
@@ -1042,93 +1390,275 @@ html[data-theme="light"] body::before { opacity: 0; }
   <div class="container">
     <div class="section-header reveal">
       <div class="section-number">02 — DESIGN PATTERNS</div>
-      <h2 class="section-title">12가지 디자인 패턴</h2>
-      <p class="section-desc">생성, 구조, 행위 — 세 카테고리의 핵심 패턴을 iOS 실무 예시와 함께 학습합니다.</p>
+      <h2 class="section-title">iOS 디자인 패턴 Deep Dive</h2>
+      <p class="section-desc">소프트웨어공학의 핵심 패턴을 iOS에 특화하여 설명합니다. 각 패턴의 상세 페이지에서 코드와 함께 학습하세요.</p>
     </div>
 
-    <div class="dp-grid">
+    <!-- Featured Patterns — 10 topics grid -->
+    <div class="pattern-topics-grid">
 
-      <!-- Creational -->
-      <div class="dp-group reveal stagger-1">
-        <div class="dp-group-header">
-          <div class="dp-group-icon creational">🏗️</div>
-          <div>
-            <div class="dp-group-title">Creational</div>
-            <div class="dp-group-sub">객체를 어떻게 만들 것인가</div>
+      <!-- MVC -->
+      <a href="mvc.html" class="pattern-topic-card reveal stagger-1" data-accent="blue">
+        <div class="pt-icon">M</div>
+        <div class="pt-content">
+          <div class="pt-name">MVC</div>
+          <div class="pt-question">UIKit에서 왜 Massive View Controller가 되는가</div>
+          <div class="pt-tags"><span class="pt-tag arch">Architecture</span><span class="pt-tag">UIKit</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+      <!-- MVP -->
+      <a href="mvp.html" class="pattern-topic-card reveal stagger-2" data-accent="purple">
+        <div class="pt-icon">P</div>
+        <div class="pt-content">
+          <div class="pt-name">MVP</div>
+          <div class="pt-question">언제 MVVM보다 MVP가 나은가</div>
+          <div class="pt-tags"><span class="pt-tag arch">Architecture</span><span class="pt-tag">Protocol</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+      <!-- MVVM -->
+      <a href="mvvm.html" class="pattern-topic-card reveal stagger-3" data-accent="orange">
+        <div class="pt-icon">VM</div>
+        <div class="pt-content">
+          <div class="pt-name">MVVM</div>
+          <div class="pt-question">SwiftUI + Combine으로 실습</div>
+          <div class="pt-tags"><span class="pt-tag arch">Architecture</span><span class="pt-tag">Combine</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+      <!-- Coordinator -->
+      <a href="coordinator.html" class="pattern-topic-card reveal stagger-4" data-accent="green">
+        <div class="pt-icon">Co</div>
+        <div class="pt-content">
+          <div class="pt-name">Coordinator 패턴</div>
+          <div class="pt-question">화면 전환 관리</div>
+          <div class="pt-tags"><span class="pt-tag pattern">Pattern</span><span class="pt-tag">Navigation</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+      <!-- Repository -->
+      <a href="repository.html" class="pattern-topic-card reveal stagger-5" data-accent="green">
+        <div class="pt-icon">Re</div>
+        <div class="pt-content">
+          <div class="pt-name">Repository 패턴</div>
+          <div class="pt-question">데이터 레이어 분리</div>
+          <div class="pt-tags"><span class="pt-tag pattern">Pattern</span><span class="pt-tag">Data Layer</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+      <!-- Dependency Injection -->
+      <a href="dependency-injection.html" class="pattern-topic-card reveal stagger-6" data-accent="blue">
+        <div class="pt-icon">DI</div>
+        <div class="pt-content">
+          <div class="pt-name">Dependency Injection</div>
+          <div class="pt-question">테스트 가능한 코드 만들기</div>
+          <div class="pt-tags"><span class="pt-tag pattern">Pattern</span><span class="pt-tag">Testing</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+      <!-- Observer -->
+      <a href="observer.html" class="pattern-topic-card reveal stagger-1" data-accent="cyan">
+        <div class="pt-icon">Ob</div>
+        <div class="pt-content">
+          <div class="pt-name">Observer 패턴</div>
+          <div class="pt-question">NotificationCenter, Combine, @Observable 비교</div>
+          <div class="pt-tags"><span class="pt-tag pattern">Behavioral</span><span class="pt-tag">Combine</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+      <!-- Singleton -->
+      <a href="singleton.html" class="pattern-topic-card reveal stagger-2" data-accent="red">
+        <div class="pt-icon">Si</div>
+        <div class="pt-content">
+          <div class="pt-name">Singleton</div>
+          <div class="pt-question">왜 안티패턴이라 불리는가</div>
+          <div class="pt-tags"><span class="pt-tag pattern">Creational</span><span class="pt-tag">Anti-pattern</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+      <!-- Factory -->
+      <a href="factory.html" class="pattern-topic-card reveal stagger-3" data-accent="purple">
+        <div class="pt-icon">Fa</div>
+        <div class="pt-content">
+          <div class="pt-name">Factory 패턴</div>
+          <div class="pt-question">생성 로직 분리하기</div>
+          <div class="pt-tags"><span class="pt-tag pattern">Creational</span><span class="pt-tag">Abstraction</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+      <!-- Decorator -->
+      <a href="decorator.html" class="pattern-topic-card reveal stagger-4" data-accent="pink">
+        <div class="pt-icon">De</div>
+        <div class="pt-content">
+          <div class="pt-name">Decorator 패턴</div>
+          <div class="pt-question">SwiftUI modifier가 바로 이것</div>
+          <div class="pt-tags"><span class="pt-tag pattern">Structural</span><span class="pt-tag">SwiftUI</span></div>
+        </div>
+        <div class="pt-arrow">→</div>
+      </a>
+
+    </div>
+
+    <!-- Classic categorization -->
+    <div style="margin-top: 64px;">
+      <div class="section-label-sub reveal" style="font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 24px;">GoF 분류 — 전체 패턴 목록</div>
+      <div class="dp-grid">
+
+        <!-- Creational (5) -->
+        <div class="dp-group reveal stagger-1">
+          <div class="dp-group-header">
+            <div class="dp-group-icon creational">🏗️</div>
+            <div>
+              <div class="dp-group-title">Creational</div>
+              <div class="dp-group-sub">객체를 어떻게 만들 것인가</div>
+            </div>
+          </div>
+          <a class="dp-item dp-item-link" href="singleton.html">
+            <div class="dp-item-name">Singleton</div>
+            <div class="dp-item-desc">인스턴스가 딱 하나 →</div>
+          </a>
+          <a class="dp-item dp-item-link" href="factory.html">
+            <div class="dp-item-name">Factory Method</div>
+            <div class="dp-item-desc">생성 로직 분리 →</div>
+          </a>
+          <div class="dp-item">
+            <div class="dp-item-name">Abstract Factory</div>
+            <div class="dp-item-desc">관련 객체 묶음 생성</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Builder</div>
+            <div class="dp-item-desc">단계별 객체 구성</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Prototype</div>
+            <div class="dp-item-desc">NSCopying, 값 복제</div>
           </div>
         </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Singleton</div>
-          <div class="dp-item-desc">인스턴스가 딱 하나</div>
-        </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Factory Method</div>
-          <div class="dp-item-desc">생성 로직 분리</div>
-        </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Abstract Factory</div>
-          <div class="dp-item-desc">관련 객체 묶음 생성</div>
-        </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Builder</div>
-          <div class="dp-item-desc">단계별 객체 구성</div>
-        </div>
-      </div>
 
-      <!-- Structural -->
-      <div class="dp-group reveal stagger-2">
-        <div class="dp-group-header">
-          <div class="dp-group-icon structural">🧩</div>
-          <div>
-            <div class="dp-group-title">Structural</div>
-            <div class="dp-group-sub">객체를 어떻게 조합할 것인가</div>
+        <!-- Structural (7) -->
+        <div class="dp-group reveal stagger-2">
+          <div class="dp-group-header">
+            <div class="dp-group-icon structural">🧩</div>
+            <div>
+              <div class="dp-group-title">Structural</div>
+              <div class="dp-group-sub">객체를 어떻게 조합할 것인가</div>
+            </div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Adapter</div>
+            <div class="dp-item-desc">DTO → Entity 변환</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Bridge</div>
+            <div class="dp-item-desc">추상과 구현 분리</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Composite</div>
+            <div class="dp-item-desc">View 계층 트리 구조</div>
+          </div>
+          <a class="dp-item dp-item-link" href="decorator.html">
+            <div class="dp-item-name">Decorator</div>
+            <div class="dp-item-desc">SwiftUI modifier →</div>
+          </a>
+          <div class="dp-item">
+            <div class="dp-item-name">Facade</div>
+            <div class="dp-item-desc">복잡함을 단순하게</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Flyweight</div>
+            <div class="dp-item-desc">셀 재사용, 메모리 절약</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Proxy</div>
+            <div class="dp-item-desc">lazy loading, 접근 제어</div>
           </div>
         </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Adapter</div>
-          <div class="dp-item-desc">DTO → Entity 변환</div>
-        </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Decorator</div>
-          <div class="dp-item-desc">기능 덧씌우기</div>
-        </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Facade</div>
-          <div class="dp-item-desc">복잡함을 단순하게</div>
-        </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Composite</div>
-          <div class="dp-item-desc">트리 구조 일관 처리</div>
-        </div>
-      </div>
 
-      <!-- Behavioral -->
-      <div class="dp-group reveal stagger-3">
-        <div class="dp-group-header">
-          <div class="dp-group-icon behavioral">⚡</div>
-          <div>
-            <div class="dp-group-title">Behavioral</div>
-            <div class="dp-group-sub">객체 간 상호작용</div>
+        <!-- Behavioral (11) -->
+        <div class="dp-group reveal stagger-3">
+          <div class="dp-group-header">
+            <div class="dp-group-icon behavioral">⚡</div>
+            <div>
+              <div class="dp-group-title">Behavioral</div>
+              <div class="dp-group-sub">객체 간 상호작용</div>
+            </div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Chain of Responsibility</div>
+            <div class="dp-item-desc">Responder Chain</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Command</div>
+            <div class="dp-item-desc">Undo / Redo</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Iterator</div>
+            <div class="dp-item-desc">Sequence, for-in 순회</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Mediator</div>
+            <div class="dp-item-desc">NotificationCenter</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Memento</div>
+            <div class="dp-item-desc">Codable 상태 저장/복원</div>
+          </div>
+          <a class="dp-item dp-item-link" href="observer.html">
+            <div class="dp-item-name">Observer</div>
+            <div class="dp-item-desc">Combine, @Observable →</div>
+          </a>
+          <div class="dp-item">
+            <div class="dp-item-name">State</div>
+            <div class="dp-item-desc">상태에 따라 행동 변경</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Strategy</div>
+            <div class="dp-item-desc">알고리즘 교체</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Template Method</div>
+            <div class="dp-item-desc">viewDidLoad 훅 구조</div>
+          </div>
+          <div class="dp-item">
+            <div class="dp-item-name">Visitor</div>
+            <div class="dp-item-desc">더블 디스패치, AST 순회</div>
           </div>
         </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Observer</div>
-          <div class="dp-item-desc">Combine, @Published</div>
-        </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Strategy</div>
-          <div class="dp-item-desc">알고리즘 교체</div>
-        </div>
-        <div class="dp-item">
-          <div class="dp-item-name">Command</div>
-          <div class="dp-item-desc">Undo / Redo</div>
-        </div>
-        <div class="dp-item">
-          <div class="dp-item-name">State</div>
-          <div class="dp-item-desc">상태별 행동 변경</div>
-        </div>
-      </div>
 
+        <!-- iOS Specific -->
+        <div class="dp-group reveal stagger-4">
+          <div class="dp-group-header">
+            <div class="dp-group-icon" style="background: rgba(255,166,86,0.12);">📱</div>
+            <div>
+              <div class="dp-group-title">iOS Specific</div>
+              <div class="dp-group-sub">GoF 외 iOS 필수 패턴</div>
+            </div>
+          </div>
+          <a class="dp-item dp-item-link" href="coordinator.html">
+            <div class="dp-item-name">Coordinator</div>
+            <div class="dp-item-desc">화면 전환 관리 →</div>
+          </a>
+          <a class="dp-item dp-item-link" href="repository.html">
+            <div class="dp-item-name">Repository</div>
+            <div class="dp-item-desc">데이터 레이어 분리 →</div>
+          </a>
+          <a class="dp-item dp-item-link" href="dependency-injection.html">
+            <div class="dp-item-name">Dependency Injection</div>
+            <div class="dp-item-desc">의존성 외부 주입 →</div>
+          </a>
+        </div>
+
+      </div>
     </div>
   </div>
 </section>
@@ -1351,7 +1881,7 @@ document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 const html = document.documentElement;
 const toggle = document.getElementById('themeToggle');
 
-const saved = localStorage.getItem('theme') || 'dark';
+const saved = localStorage.getItem('theme') || 'light';
 html.setAttribute('data-theme', saved);
 toggle.textContent = saved === 'dark' ? '🌙' : '☀️';
 

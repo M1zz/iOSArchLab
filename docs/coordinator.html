@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coordinator — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(125,214,149,0.08); --glow-b: rgba(110,158,255,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-green), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">&larr; 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-green);">Coordinator Pattern</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-green);">PATTERN</div>
+    <h1 class="page-title"><em>Coordinator</em></h1>
+    <div class="page-fullname">Coordinator Pattern &mdash; 화면 전환의 중앙 관리자</div>
+    <p class="page-desc">ViewController가 다음 화면을 알 필요 없습니다. Coordinator가 화면 전환 흐름을 관리하면 각 화면은 독립적이 되고, 딥링크와 A/B 테스트가 쉬워집니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">구조 다이어그램</div>
+      <div class="diagram-ascii">AppCoordinator
+├── TaskListCoordinator
+│     └── TaskListVC
+└── TaskDetailCoordinator
+      └── TaskDetailVC
+
+화면 전환은 Coordinator만 담당</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">핵심 학습 포인트</div>
+      <ul class="key-points">
+        <li>ViewController 간 의존성 제거</li>
+        <li>화면 전환 로직 중앙화</li>
+        <li>딥링크 처리가 쉬워짐</li>
+        <li>A/B 테스트: 다른 화면으로 쉽게 교체</li>
+        <li>UIKit + SwiftUI 모두 적용 가능</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">언제 쓰나</div>
+      <ul class="key-points">
+        <li>5개 이상 화면이 있는 앱</li>
+        <li>복잡한 네비게이션 플로우</li>
+        <li>로그인/온보딩 분기 처리</li>
+        <li>탭바 + 네비게이션 조합</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('start', this)">Start (뼈대)</button>
+      <button class="code-tab" onclick="showTab('finish', this)">Finish (완성본)</button>
+    </div>
+
+    <div class="code-panel active" id="panel-start">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Coordinator/Start/AppCoordinator.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import UIKit
+
+// MARK: - Coordinator Protocol
+
+protocol Coordinator: AnyObject {
+    var childCoordinators: [Coordinator] { get set }
+    var navigationController: UINavigationController { get set }
+    func start()
+}
+
+// MARK: - App Coordinator (뼈대)
+
+final class AppCoordinator: Coordinator {
+    var childCoordinators: [Coordinator] = []
+    var navigationController: UINavigationController
+
+    init(navigationController: UINavigationController) {
+        self.navigationController = navigationController
+    }
+
+    func start() {
+        // TODO: TaskListCoordinator를 생성하고 child에 추가한 뒤 start() 호출
+    }
+
+    // TODO: showTaskDetail(_:) 구현
+    // - TaskDetailCoordinator를 만들어 child에 추가
+    // - 완료 시 childDidFinish로 제거
+}
+
+// MARK: - TaskListCoordinator (뼈대)
+
+final class TaskListCoordinator: Coordinator {
+    var childCoordinators: [Coordinator] = []
+    var navigationController: UINavigationController
+
+    // TODO: delegate 또는 클로저로 부모에게 화면 전환 요청
+
+    init(navigationController: UINavigationController) {
+        self.navigationController = navigationController
+    }
+
+    func start() {
+        // TODO: TaskListViewController를 생성하고 push
+    }
+}</code></pre></div>
+    </div>
+
+    <div class="code-panel" id="panel-finish">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Coordinator/Finish/AppCoordinator.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import UIKit
+
+// MARK: - Coordinator Protocol
+
+protocol Coordinator: AnyObject {
+    var childCoordinators: [Coordinator] { get set }
+    var navigationController: UINavigationController { get set }
+    func start()
+}
+
+extension Coordinator {
+    /// 완료된 자식 Coordinator를 제거 (메모리 해제)
+    func childDidFinish(_ child: Coordinator) {
+        childCoordinators.removeAll { $0 === child }
+    }
+}
+
+// MARK: - App Coordinator (완성)
+
+final class AppCoordinator: Coordinator {
+    var childCoordinators: [Coordinator] = []
+    var navigationController: UINavigationController
+
+    init(navigationController: UINavigationController) {
+        self.navigationController = navigationController
+    }
+
+    func start() {
+        let taskListCoordinator = TaskListCoordinator(
+            navigationController: navigationController
+        )
+        taskListCoordinator.parentCoordinator = self
+        childCoordinators.append(taskListCoordinator)
+        taskListCoordinator.start()
+    }
+
+    func showTaskDetail(for task: TaskItem) {
+        let detailCoordinator = TaskDetailCoordinator(
+            navigationController: navigationController,
+            task: task
+        )
+        detailCoordinator.onFinish = { [weak self, weak detailCoordinator] in
+            guard let detailCoordinator else { return }
+            self?.childDidFinish(detailCoordinator)
+        }
+        childCoordinators.append(detailCoordinator)
+        detailCoordinator.start()
+    }
+}
+
+// MARK: - TaskList Coordinator
+
+final class TaskListCoordinator: Coordinator {
+    var childCoordinators: [Coordinator] = []
+    var navigationController: UINavigationController
+    weak var parentCoordinator: AppCoordinator?
+
+    init(navigationController: UINavigationController) {
+        self.navigationController = navigationController
+    }
+
+    func start() {
+        let vc = TaskListViewController()
+        vc.onSelectTask = { [weak self] task in
+            self?.parentCoordinator?.showTaskDetail(for: task)
+        }
+        navigationController.pushViewController(vc, animated: false)
+    }
+}
+
+// MARK: - TaskDetail Coordinator
+
+final class TaskDetailCoordinator: Coordinator {
+    var childCoordinators: [Coordinator] = []
+    var navigationController: UINavigationController
+    var onFinish: (() -> Void)?
+
+    private let task: TaskItem
+
+    init(navigationController: UINavigationController, task: TaskItem) {
+        self.navigationController = navigationController
+        self.task = task
+    }
+
+    func start() {
+        let vc = TaskDetailViewController(task: task)
+        vc.onDismiss = { [weak self] in
+            self?.navigationController.popViewController(animated: true)
+            self?.onFinish?()
+        }
+        navigationController.pushViewController(vc, animated: true)
+    }
+}</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">왜 Coordinator인가?</div>
+      <div class="concept-desc">VC에서 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">push/present</code>를 직접 호출하면 VC끼리 강결합됩니다. A 화면이 B 화면의 존재를 알아야 하므로 재사용이 불가능해집니다. Coordinator가 중간에서 화면 전환을 담당하면 각 VC는 독립적으로 유지됩니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Child Coordinators</div>
+      <div class="concept-desc">부모-자식 트리 구조로 각 플로우별 Coordinator를 관리합니다. <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">childCoordinators</code> 배열에 강한 참조로 유지하고, 완료 시 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">childDidFinish</code>로 제거합니다. 제거하지 않으면 메모리 누수가 발생합니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">SwiftUI에서는?</div>
+      <div class="concept-desc"><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">NavigationStack</code> + <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">NavigationPath</code>로 유사한 패턴을 구현할 수 있습니다. Router/Coordinator 역할을 ViewModel이 대신하기도 하며, 선언형 UI 특성상 UIKit Coordinator와는 구현 방식이 다릅니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">MVVM-C</div>
+      <div class="concept-desc">MVVM + Coordinator 조합이 실무에서 가장 인기 있는 패턴입니다. ViewModel은 비즈니스 로직에 집중하고, Coordinator는 네비게이션만 담당합니다. 역할이 명확히 분리되어 테스트와 유지보수가 쉬워집니다.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="observer.html">
+      <span class="page-nav-hint">&larr; PREV</span>
+      <span class="page-nav-name">Observer</span>
+    </a>
+    <a class="page-nav-btn right" href="index.html">
+      <span class="page-nav-hint">목록으로 &rarr;</span>
+      <span class="page-nav-name">iOSArchLab</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'light';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

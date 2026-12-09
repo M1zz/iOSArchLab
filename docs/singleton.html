@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Singleton — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(255,107,107,0.08); --glow-b: rgba(255,166,86,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-red), var(--accent-orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">&larr; 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-red);">Singleton Pattern</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-red);">CREATIONAL PATTERN</div>
+    <h1 class="page-title"><em>Singleton</em></h1>
+    <div class="page-fullname">Singleton Pattern &mdash; 전역 상태의 달콤한 유혹</div>
+    <p class="page-desc">앱 전체에서 인스턴스가 딱 하나. 편리하지만 테스트와 의존성 관리에서 큰 대가를 치릅니다. iOS에서 왜 안티패턴이라 불리는지, 그리고 언제 적절한지 알아봅니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">구조 다이어그램</div>
+      <div class="diagram-ascii">┌─────────────────────┐
+│     Singleton        │
+├─────────────────────┤
+│ static let shared    │
+│ private init()       │
+├─────────────────────┤
+│ + doSomething()      │
+└─────────────────────┘
+        ↑
+   어디서든 접근 가능
+   TaskStorage.shared</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">핵심 학습 포인트</div>
+      <ul class="key-points">
+        <li><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">static let shared</code>로 전역 접근</li>
+        <li><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">private init()</code>으로 생성 제한</li>
+        <li>테스트에서 Mock 교체가 어려운 이유</li>
+        <li>Thread Safety와 mutable state 문제</li>
+        <li>대안: Protocol + Dependency Injection</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">iOS 실무 사례</div>
+      <div class="pattern-pills">
+        <span class="pill orange">UIApplication.shared</span>
+        <span class="pill blue">FileManager.default</span>
+        <span class="pill cyan">UserDefaults.standard</span>
+        <span class="pill purple">NotificationCenter.default</span>
+      </div>
+      <p class="pill-note" style="margin-top:14px; font-size:13px; color: var(--text-secondary);">
+        Apple 프레임워크에서도 Singleton을 광범위하게 사용합니다. 하지만 우리 코드에서 무분별하게 따라하면 테스트 불가능한 코드가 됩니다.
+      </p>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('start', this)">Singleton (기본)</button>
+      <button class="code-tab" onclick="showTab('finish', this)">Protocol + DI (개선)</button>
+    </div>
+
+    <div class="code-panel active" id="panel-start">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Singleton/TaskStorage.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - 전형적인 Singleton 패턴
+
+final class TaskStorage {
+    // 1. 전역 접근점 — 앱 어디서든 TaskStorage.shared
+    static let shared = TaskStorage()
+
+    // 2. 외부 생성 차단 — new 불가
+    private init() {}
+
+    // 3. 내부 상태 (mutable!)
+    private var tasks: [TaskItem] = []
+
+    func fetchAll() -> [TaskItem] {
+        return tasks
+    }
+
+    func add(_ task: TaskItem) {
+        tasks.append(task)
+    }
+
+    func delete(id: UUID) {
+        tasks.removeAll { $0.id == id }
+    }
+}
+
+// ⚠️ 문제점:
+// - 테스트에서 상태 리셋이 어렵다
+// - Mock으로 교체할 수 없다
+// - 숨겨진 의존성 (코드만 봐서는 뭘 쓰는지 모름)
+// - tasks 배열은 Thread-safe하지 않다</code></pre></div>
+    </div>
+
+    <div class="code-panel" id="panel-finish">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Singleton/Improved/TaskStorage.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - Protocol로 추상화
+
+protocol TaskStorageProtocol {
+    func fetchAll() -> [TaskItem]
+    func add(_ task: TaskItem)
+    func delete(id: UUID)
+}
+
+// MARK: - 실제 구현 (Thread-safe)
+
+final class TaskStorage: TaskStorageProtocol {
+    static let shared = TaskStorage()
+    private init() {}
+
+    private let queue = DispatchQueue(
+        label: "com.app.taskStorage",
+        attributes: .concurrent
+    )
+    private var tasks: [TaskItem] = []
+
+    func fetchAll() -> [TaskItem] {
+        queue.sync { tasks }
+    }
+
+    func add(_ task: TaskItem) {
+        queue.async(flags: .barrier) {
+            self.tasks.append(task)
+        }
+    }
+
+    func delete(id: UUID) {
+        queue.async(flags: .barrier) {
+            self.tasks.removeAll { $0.id == id }
+        }
+    }
+}
+
+// MARK: - Mock (테스트용)
+
+final class MockTaskStorage: TaskStorageProtocol {
+    var stubbedTasks: [TaskItem] = []
+    var addCallCount = 0
+
+    func fetchAll() -> [TaskItem] { stubbedTasks }
+    func add(_ task: TaskItem) {
+        addCallCount += 1
+        stubbedTasks.append(task)
+    }
+    func delete(id: UUID) {
+        stubbedTasks.removeAll { $0.id == id }
+    }
+}
+
+// MARK: - ViewModel (DI로 주입)
+
+class TaskViewModel {
+    private let storage: TaskStorageProtocol
+
+    // ✅ Protocol 타입으로 주입받음
+    init(storage: TaskStorageProtocol = TaskStorage.shared) {
+        self.storage = storage
+    }
+
+    var tasks: [TaskItem] { storage.fetchAll() }
+}
+
+// 테스트에서:
+// let mock = MockTaskStorage()
+// let vm = TaskViewModel(storage: mock)
+// → Singleton에 의존하지 않고 테스트 가능!</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">왜 안티패턴인가?</div>
+      <div class="concept-desc">전역 상태는 숨겨진 의존성입니다. <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">TaskStorage.shared</code>를 코드 곳곳에서 호출하면, 클래스의 의존성이 init에 드러나지 않습니다. 테스트 시 상태 리셋이 불가능하고, 모듈 간 강결합을 만듭니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Thread Safety</div>
+      <div class="concept-desc">Swift의 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">static let</code>은 lazy 초기화 + dispatch_once를 보장합니다. 인스턴스 생성 자체는 안전하지만, 내부 mutable state(배열, 딕셔너리 등)는 별도의 동기화(DispatchQueue, actor)가 필요합니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">대안: Protocol + DI</div>
+      <div class="concept-desc">Protocol로 추상화하고 DI(의존성 주입)로 전달하면 테스트에서 Mock으로 교체할 수 있습니다. <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">init(storage: TaskStorageProtocol)</code>처럼 init에서 받으면 의존성이 명시적으로 드러납니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">적절한 사용처</div>
+      <div class="concept-desc">정말 하나만 필요한 경우(앱 설정, 로깅, 분석 등)에는 Singleton이 적합합니다. 하지만 반드시 Protocol 뒤에 숨기고, 직접 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">.shared</code>를 호출하지 말고 DI로 주입하세요.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="index.html">
+      <span class="page-nav-hint">&larr; BACK</span>
+      <span class="page-nav-name">목록으로</span>
+    </a>
+    <a class="page-nav-btn right" href="factory.html">
+      <span class="page-nav-hint">NEXT &rarr;</span>
+      <span class="page-nav-name">Factory</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'light';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

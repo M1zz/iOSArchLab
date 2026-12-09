@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decorator — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(177,140,255,0.08); --glow-b: rgba(255,110,180,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">&larr; 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-purple);">Decorator Pattern</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-purple);">STRUCTURAL PATTERN</div>
+    <h1 class="page-title"><em>Decorator</em></h1>
+    <div class="page-fullname">Decorator Pattern &mdash; 기능을 겹겹이 덧씌우기</div>
+    <p class="page-desc">상속 없이 객체에 새로운 기능을 동적으로 추가합니다. SwiftUI의 <code style="font-family:var(--font-mono); color:var(--accent-cyan)">.modifier()</code> 체이닝이 바로 Decorator 패턴의 완벽한 예시입니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">구조 다이어그램</div>
+      <div class="diagram-ascii">┌── Component (Protocol) ──┐
+│ + execute()              │
+└──────────────────────────┘
+        ↑            ↑
+   ConcreteComp   Decorator
+                     │ wraps Component
+                     ↑
+              ┌──────┴──────┐
+          LoggingDeco   CachingDeco
+
+Text("Hi").bold().padding()
+= Padding(Bold(Text("Hi")))</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">핵심 학습 포인트</div>
+      <ul class="key-points">
+        <li>상속 대신 조합(composition)</li>
+        <li>런타임에 기능 추가/제거 가능</li>
+        <li>SwiftUI의 ViewModifier가 Decorator</li>
+        <li><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">.font().padding().background()</code> 체이닝</li>
+        <li>단일 책임 원칙(SRP) 준수</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">SwiftUI 실제 예시</div>
+      <div class="diagram-ascii" style="font-size: 12px; line-height: 1.7; color: var(--accent-purple);">Text("Hello, World!")
+  .font(.title)        // FontModifier
+  .bold()              // BoldModifier
+  .padding()           // PaddingModifier
+  .background(.blue)   // BackgroundModifier
+  .cornerRadius(12)    // ClipShapeModifier
+
+각 modifier가 새 View로 감싸는
+Decorator 체이닝!</div>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('start', this)">Start (TODO 뼈대)</button>
+      <button class="code-tab" onclick="showTab('finish', this)">Finish (완성본)</button>
+    </div>
+
+    <div class="code-panel active" id="panel-start">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Decorator/Start/RepositoryDecorator.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - Decorator Pattern Start
+// 같은 Protocol을 구현하는 Wrapper로 기능을 덧씌웁니다.
+
+protocol TaskRepository {
+    func fetchAll() -> [TaskItem]
+    func save(_ task: TaskItem)
+    func delete(id: UUID)
+}
+
+// 기본 구현
+final class CoreDataTaskRepository: TaskRepository {
+    func fetchAll() -> [TaskItem] { /* CoreData 조회 */ return [] }
+    func save(_ task: TaskItem) { /* CoreData 저장 */ }
+    func delete(id: UUID) { /* CoreData 삭제 */ }
+}
+
+// TODO: LoggingDecorator 구현
+// - TaskRepository를 감싸서 모든 호출을 로깅
+// - 원본 메서드를 호출하기 전/후에 print로 로깅
+final class LoggingDecorator: TaskRepository {
+    private let wrapped: TaskRepository
+
+    init(wrapped: TaskRepository) {
+        self.wrapped = wrapped
+    }
+
+    func fetchAll() -> [TaskItem] {
+        // TODO: 로깅 추가 후 wrapped.fetchAll() 호출
+        return []
+    }
+
+    func save(_ task: TaskItem) {
+        // TODO: 로깅 추가 후 wrapped.save() 호출
+    }
+
+    func delete(id: UUID) {
+        // TODO: 로깅 추가 후 wrapped.delete() 호출
+    }
+}
+
+// TODO: CachingDecorator 구현
+// - 메모리 캐시를 추가하여 fetchAll 성능 향상</code></pre></div>
+    </div>
+
+    <div class="code-panel" id="panel-finish">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Decorator/Finish/RepositoryDecorator.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+import os.log
+
+// MARK: - Protocol
+
+protocol TaskRepository {
+    func fetchAll() -> [TaskItem]
+    func save(_ task: TaskItem)
+    func delete(id: UUID)
+}
+
+// MARK: - 기본 구현
+
+final class CoreDataTaskRepository: TaskRepository {
+    func fetchAll() -> [TaskItem] { /* CoreData 조회 */ return [] }
+    func save(_ task: TaskItem) { /* CoreData 저장 */ }
+    func delete(id: UUID) { /* CoreData 삭제 */ }
+}
+
+// MARK: - Logging Decorator
+
+final class LoggingDecorator: TaskRepository {
+    private let wrapped: TaskRepository
+    private let logger = Logger(subsystem: "com.app", category: "Repository")
+
+    init(wrapping repository: TaskRepository) {
+        self.wrapped = repository
+    }
+
+    func fetchAll() -> [TaskItem] {
+        logger.debug("📖 fetchAll() 호출")
+        let result = wrapped.fetchAll()
+        logger.debug("📖 fetchAll() → \(result.count)개 반환")
+        return result
+    }
+
+    func save(_ task: TaskItem) {
+        logger.debug("💾 save(\(task.title)) 호출")
+        wrapped.save(task)
+    }
+
+    func delete(id: UUID) {
+        logger.debug("🗑️ delete(\(id)) 호출")
+        wrapped.delete(id: id)
+    }
+}
+
+// MARK: - Caching Decorator
+
+final class CachingDecorator: TaskRepository {
+    private let wrapped: TaskRepository
+    private var cache: [TaskItem]?
+
+    init(wrapping repository: TaskRepository) {
+        self.wrapped = repository
+    }
+
+    func fetchAll() -> [TaskItem] {
+        if let cached = cache { return cached }
+        let result = wrapped.fetchAll()
+        cache = result
+        return result
+    }
+
+    func save(_ task: TaskItem) {
+        wrapped.save(task)
+        cache = nil  // 캐시 무효화
+    }
+
+    func delete(id: UUID) {
+        wrapped.delete(id: id)
+        cache = nil  // 캐시 무효화
+    }
+}
+
+// MARK: - 조합해서 사용
+
+// 🎯 핵심: 같은 Protocol이므로 자유롭게 중첩!
+let repository: TaskRepository =
+    LoggingDecorator(
+        wrapping: CachingDecorator(
+            wrapping: CoreDataTaskRepository()
+        )
+    )
+// 호출 흐름: Logging → Caching → CoreData
+
+// MARK: - SwiftUI ViewModifier도 Decorator!
+
+import SwiftUI
+
+struct CardModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding()
+            .background(Color(.systemBackground))
+            .cornerRadius(12)
+            .shadow(radius: 4)
+    }
+}
+
+extension View {
+    func cardStyle() -> some View {
+        modifier(CardModifier())
+    }
+}
+
+// Text("Hello").cardStyle()
+// = CardModifier가 Text를 감싸는 Decorator</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">SwiftUI = Decorator</div>
+      <div class="concept-desc"><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">Text("Hi").bold().padding()</code>은 Text를 Bold로 감싸고, 다시 Padding으로 감쌉니다. 실제 타입은 <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">ModifiedContent&lt;ModifiedContent&lt;Text, Bold&gt;, Padding&gt;</code>처럼 중첩됩니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Protocol 기반 구현</div>
+      <div class="concept-desc">같은 Protocol을 구현하는 Wrapper 클래스가 원본 객체를 감쌉니다. 호출자는 Decorator인지 원본인지 구분할 수 없습니다. 전/후에 로깅, 캐싱, 인증 등의 로직을 추가할 수 있습니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">vs 상속</div>
+      <div class="concept-desc">상속은 컴파일 타임에 고정됩니다. Decorator는 런타임에 조합하므로 기능 조합의 폭발적 증가를 방지합니다. "Logging + Caching + Auth"를 상속으로 하면 8가지 클래스가 필요하지만, Decorator는 3개면 됩니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">실무 활용</div>
+      <div class="concept-desc">로깅, 캐싱, 인증, 에러 핸들링, 재시도 로직을 각각 Decorator로 만들면 필요한 것만 골라 조합할 수 있습니다. Repository 패턴과 함께 쓰면 데이터 레이어를 유연하게 구성할 수 있습니다.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="factory.html">
+      <span class="page-nav-hint">&larr; PREV</span>
+      <span class="page-nav-name">Factory</span>
+    </a>
+    <a class="page-nav-btn right" href="dependency-injection.html">
+      <span class="page-nav-hint">NEXT &rarr;</span>
+      <span class="page-nav-name">DI</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'light';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

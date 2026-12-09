@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observer — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(86,212,196,0.08); --glow-b: rgba(110,158,255,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .compare-mini { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+  .compare-mini th { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); text-align: left; padding: 8px; border-bottom: 1px solid var(--surface-line); }
+  .compare-mini td { padding: 8px; border-bottom: 1px solid var(--surface-line); color: var(--text-secondary); font-size: 12px; }
+  .compare-mini td:first-child { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">&larr; 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-cyan);">Observer Pattern</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-cyan);">BEHAVIORAL PATTERN</div>
+    <h1 class="page-title"><em>Observer</em></h1>
+    <div class="page-fullname">Observer Pattern &mdash; 변화를 감지하는 세 가지 방법</div>
+    <p class="page-desc">하나의 객체가 변하면 관련된 모든 객체에 자동 통지. iOS에서는 NotificationCenter, Combine, @Observable 세 가지 방식으로 구현됩니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">구조 다이어그램</div>
+      <div class="diagram-ascii">Subject (Observable)
+    │
+    │ 상태 변경 시 통지
+    │
+    ├── Observer A  ← 업데이트
+    ├── Observer B  ← 업데이트
+    └── Observer C  ← 업데이트
+
+1:N 관계 — Loose Coupling</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">핵심 학습 포인트</div>
+      <ul class="key-points">
+        <li>1:N 관계의 이벤트 전파</li>
+        <li>Loose coupling의 핵심 패턴</li>
+        <li>NotificationCenter: 전통적, 타입 비안전</li>
+        <li>Combine: 타입 안전, 함수형 연산자</li>
+        <li>@Observable (iOS 17): 가장 현대적</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">iOS 세 가지 방식 비교</div>
+      <table class="compare-mini">
+        <thead><tr><th>방식</th><th>최소 버전</th><th>타입 안전</th></tr></thead>
+        <tbody>
+          <tr><td>NotificationCenter</td><td>iOS 2+</td><td style="color:var(--accent-red)">No</td></tr>
+          <tr><td>Combine</td><td>iOS 13+</td><td style="color:var(--accent-green)">Yes</td></tr>
+          <tr><td style="border-bottom:none">@Observable</td><td style="border-bottom:none">iOS 17+</td><td style="color:var(--accent-green); border-bottom:none">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">세 가지 방식 비교</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('nc', this)">NotificationCenter</button>
+      <button class="code-tab" onclick="showTab('combine', this)">Combine</button>
+      <button class="code-tab" onclick="showTab('observable', this)">@Observable</button>
+    </div>
+
+    <div class="code-panel active" id="panel-nc">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Observer/NotificationCenter.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - NotificationCenter (전통적 방식)
+// iOS 2부터 사용 가능. 타입 안전성이 부족하지만
+// 앱 전역 이벤트 브로드캐스트에 여전히 유용.
+
+// 1. Notification 이름 정의
+extension Notification.Name {
+    static let taskDidUpdate = Notification.Name("taskDidUpdate")
+}
+
+// 2. Subject (발신자) — 변경 시 통지
+class TaskManager {
+    var tasks: [TaskItem] = [] {
+        didSet {
+            // userInfo로 데이터 전달 (Any 타입 = 타입 비안전)
+            NotificationCenter.default.post(
+                name: .taskDidUpdate,
+                object: self,
+                userInfo: ["tasks": tasks]
+            )
+        }
+    }
+
+    func addTask(_ task: TaskItem) {
+        tasks.append(task)
+    }
+}
+
+// 3. Observer (수신자) — 등록 & 해제
+class TaskListViewController: UIViewController {
+    private var observer: NSObjectProtocol?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        // 등록 — 클로저 방식 (modern)
+        observer = NotificationCenter.default.addObserver(
+            forName: .taskDidUpdate,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            // ⚠️ 타입 캐스팅 필요 — 실수하기 쉬움
+            guard let tasks = notification.userInfo?["tasks"]
+                    as? [TaskItem] else { return }
+            self?.updateUI(with: tasks)
+        }
+    }
+
+    deinit {
+        // ⚠️ 반드시 해제! (iOS 9 이전은 필수, 이후는 권장)
+        if let observer { NotificationCenter.default.removeObserver(observer) }
+    }
+
+    func updateUI(with tasks: [TaskItem]) {
+        // UI 업데이트
+    }
+}</code></pre></div>
+    </div>
+
+    <div class="code-panel" id="panel-combine">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Observer/Combine.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Combine
+import SwiftUI
+
+// MARK: - Combine (반응형 프로그래밍)
+// iOS 13+. 타입 안전. 풍부한 연산자.
+// SwiftUI의 @Published가 내부적으로 Combine 사용.
+
+class TaskViewModel: ObservableObject {
+    // @Published = Subject (값이 바뀌면 자동 발행)
+    @Published var tasks: [TaskItem] = []
+    @Published var searchText: String = ""
+    @Published var isLoading = false
+
+    // 검색어에 따라 필터링 — 연산자 체이닝의 힘
+    @Published var filteredTasks: [TaskItem] = []
+
+    private var cancellables = Set&lt;AnyCancellable&gt;()
+
+    init() {
+        // Publisher를 구독(subscribe)
+        $searchText
+            .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
+            .removeDuplicates()
+            .combineLatest($tasks)
+            .map { query, tasks in
+                guard !query.isEmpty else { return tasks }
+                return tasks.filter { $0.title.localizedCaseInsensitiveContains(query) }
+            }
+            .assign(to: &amp;$filteredTasks)
+    }
+
+    func loadTasks() {
+        isLoading = true
+        // 비동기 작업도 Combine으로
+        URLSession.shared
+            .dataTaskPublisher(for: URL(string: "https://api.example.com/tasks")!)
+            .map(\.data)
+            .decode(type: [TaskItem].self, decoder: JSONDecoder())
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] _ in
+                    self?.isLoading = false
+                },
+                receiveValue: { [weak self] tasks in
+                    self?.tasks = tasks
+                }
+            )
+            .store(in: &amp;cancellables)
+    }
+}
+
+// SwiftUI View는 자동으로 @Published 변경을 감지
+struct TaskListView: View {
+    @StateObject var viewModel = TaskViewModel()
+
+    var body: some View {
+        List(viewModel.filteredTasks) { task in
+            Text(task.title)
+        }
+        .searchable(text: $viewModel.searchText)
+    }
+}</code></pre></div>
+    </div>
+
+    <div class="code-panel" id="panel-observable">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Observer/@Observable.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import SwiftUI
+
+// MARK: - @Observable (가장 현대적)
+// iOS 17+ / Swift 5.9. 컴파일러 매크로.
+// 보일러플레이트 최소. SwiftUI와 완벽 통합.
+
+@Observable  // ← 이 한 줄이 모든 프로퍼티를 추적 가능하게!
+class TaskViewModel {
+    var tasks: [TaskItem] = []         // 자동 추적
+    var searchText: String = ""        // 자동 추적
+    var isLoading = false              // 자동 추적
+
+    var filteredTasks: [TaskItem] {    // computed도 추적됨!
+        guard !searchText.isEmpty else { return tasks }
+        return tasks.filter {
+            $0.title.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
+    func addTask(title: String) {
+        let task = TaskItem(id: UUID(), title: title)
+        tasks.append(task)
+        // → 이 변경이 자동으로 View에 전파됨
+        // → @Published, sink, cancellables 필요 없음!
+    }
+
+    func deleteTask(id: UUID) {
+        tasks.removeAll { $0.id == id }
+    }
+}
+
+// View에서 사용 — 깔끔!
+struct TaskListView: View {
+    @State var viewModel = TaskViewModel()
+
+    var body: some View {
+        List(viewModel.filteredTasks) { task in
+            Text(task.title)
+        }
+        .searchable(text: $viewModel.searchText)
+    }
+}
+
+// 비교:
+// Combine:     @Published var tasks → @StateObject → AnyCancellable
+// @Observable: var tasks            → @State       → 끝!
+
+// ✅ 장점:
+// - @Published, ObservableObject 불필요
+// - AnyCancellable 관리 불필요
+// - computed property도 자동 추적
+// - 성능: 사용된 프로퍼티만 정밀하게 추적
+
+// ⚠️ 제한:
+// - iOS 17+ 필요
+// - class만 가능 (struct 불가)</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">NotificationCenter</div>
+      <div class="concept-desc">가장 오래된 방식. 문자열 키 기반으로 타입 안전성이 부족합니다. 하지만 앱 전역 이벤트(키보드 표시, 앱 상태 변경 등)에는 여전히 가장 적합합니다. <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">userInfo</code>의 타입 캐스팅이 약점입니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Combine</div>
+      <div class="concept-desc">반응형 프로그래밍 프레임워크. Publisher/Subscriber 모델로 타입 안전한 데이터 스트림을 만듭니다. <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">map</code>, <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">filter</code>, <code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">debounce</code> 등 연산자로 데이터를 가공할 수 있습니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">@Observable</div>
+      <div class="concept-desc">Swift 5.9 매크로로 보일러플레이트를 최소화합니다. SwiftUI와 완벽하게 통합되며, 사용되는 프로퍼티만 정밀하게 추적합니다. iOS 17+이 요구사항이라는 점이 유일한 제한입니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">어떤 걸 쓸까?</div>
+      <div class="concept-desc"><strong>새 프로젝트 (iOS 17+)</strong>: @Observable. <strong>iOS 13 지원 필요</strong>: Combine + @Published. <strong>앱 전역 이벤트</strong>: NotificationCenter. 세 가지를 혼용하는 것도 자연스럽습니다.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="repository.html">
+      <span class="page-nav-hint">&larr; PREV</span>
+      <span class="page-nav-name">Repository</span>
+    </a>
+    <a class="page-nav-btn right" href="coordinator.html">
+      <span class="page-nav-hint">NEXT &rarr;</span>
+      <span class="page-nav-name">Coordinator</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'light';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

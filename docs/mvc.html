@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="detail.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" id="hljs-theme">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
 <style>
@@ -271,6 +271,52 @@ class TaskListViewController: UITableViewController {
     </div>
   </div>
 
+  <!-- XCODE PROJECT -->
+  <div class="project-section">
+    <div class="section-label">Xcode 프로젝트</div>
+    <div class="project-cards">
+      <div class="project-card">
+        <div class="project-card-header">
+          <div class="project-card-icon start">&#x1F4DD;</div>
+          <div>
+            <div class="project-card-title">MVC-Start</div>
+            <span class="project-card-badge start">TODO</span>
+          </div>
+        </div>
+        <div class="project-card-desc">TODO 주석이 포함된 뼈대 프로젝트. TaskStorage의 Singleton 패턴과 Controller의 CRUD를 직접 구현해보세요.</div>
+        <div class="project-card-files"><span class="pf-folder">MVC-Start/</span>
+  App.swift <span class="pf-new">entry point</span>
+  TaskStorage.swift <span class="pf-new">TODO</span>
+  TaskListViewController.swift <span class="pf-new">TODO</span>
+  Shared/TaskItem.swift</div>
+        <div class="project-card-actions">
+          <a class="project-btn primary" href="https://github.com/M1zz/iOSArchLab/tree/main/01-MVC/Start" target="_blank">GitHub에서 보기</a>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-card-header">
+          <div class="project-card-icon finish">&#x2705;</div>
+          <div>
+            <div class="project-card-title">MVC-Finish</div>
+            <span class="project-card-badge finish">COMPLETE</span>
+          </div>
+        </div>
+        <div class="project-card-desc">완성된 MVC 프로젝트. Xcode에서 바로 빌드 &amp; 실행하여 Massive VC 문제를 체감하세요.</div>
+        <div class="project-card-files"><span class="pf-folder">MVC-Finish/</span>
+  App.swift <span class="pf-new">entry point</span>
+  TaskStorage.swift <span class="pf-new">Singleton</span>
+  TaskListViewController.swift
+  Shared/TaskItem.swift</div>
+        <div class="project-card-actions">
+          <a class="project-btn primary" href="https://github.com/M1zz/iOSArchLab/tree/main/01-MVC/Finish" target="_blank">GitHub에서 보기</a>
+        </div>
+      </div>
+    </div>
+    <div class="project-how">
+      <strong>프로젝트 열기:</strong> 저장소를 클론한 후, <code>01-MVC/Start</code> 또는 <code>Finish</code> 디렉토리에서 <code>xcodegen generate</code>를 실행하면 <code>.xcodeproj</code>가 생성됩니다. Xcode에서 열고 바로 빌드하세요.
+    </div>
+  </div>
+
   <!-- CONCEPTS -->
   <div class="section-label">핵심 개념</div>
   <div class="concepts-grid">
@@ -333,7 +379,7 @@ class TaskListViewController: UITableViewController {
   const html = document.documentElement;
   const toggle = document.getElementById('themeToggle');
   const hlTheme = document.getElementById('hljs-theme');
-  const saved = localStorage.getItem('theme') || 'dark';
+  const saved = localStorage.getItem('theme') || 'light';
   applyTheme(saved);
   toggle.addEventListener('click', () => {
     const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

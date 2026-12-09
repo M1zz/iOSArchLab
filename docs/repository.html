@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repository — iOSArchLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" id="hljs-theme">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+<style>
+  .page-header { --glow-a: rgba(125,214,149,0.08); --glow-b: rgba(86,212,196,0.05); }
+  .page-title em { font-style: italic; background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><span>iOS</span>ArchLab</a>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">&larr; 목록으로</a>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">iOSArchLab</a><span>/</span>
+      <span style="color: var(--accent-green);">Repository Pattern</span>
+    </div>
+    <div class="arch-num-label" style="color: var(--accent-green);">STRUCTURAL PATTERN</div>
+    <h1 class="page-title"><em>Repository</em></h1>
+    <div class="page-fullname">Repository Pattern &mdash; 데이터의 출처를 감추다</div>
+    <p class="page-desc">데이터가 CoreData인지, UserDefaults인지, 서버 API인지 비즈니스 로직은 알 필요 없습니다. Repository가 그 경계를 책임집니다.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">구조 다이어그램</div>
+      <div class="diagram-ascii">ViewModel
+    │
+    ↓ (Protocol만 알고 있음)
+TaskRepositoryProtocol
+    ↑
+    ├── CoreDataTaskRepository
+    ├── APITaskRepository
+    └── InMemoryTaskRepository
+              (테스트용)</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">핵심 학습 포인트</div>
+      <ul class="key-points">
+        <li>Protocol로 데이터 접근 추상화</li>
+        <li>ViewModel은 구체적 저장소를 모름</li>
+        <li>CoreData, UserDefaults, API 자유롭게 교체</li>
+        <li>테스트 시 InMemoryRepository 주입</li>
+        <li>Clean Architecture의 핵심 경계</li>
+      </ul>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">iOS 실무 적용</div>
+      <div class="pattern-pills">
+        <span class="pill green">TaskRepositoryProtocol</span>
+        <span class="pill blue">CoreDataTaskRepository</span>
+        <span class="pill cyan">InMemoryTaskRepository</span>
+        <span class="pill orange">APITaskRepository</span>
+      </div>
+      <p class="pill-note" style="margin-top:14px; font-size:13px; color: var(--text-secondary);">
+        하나의 Protocol, 여러 구현체. 상황에 따라 교체하세요. 프로덕션에서는 CoreData, 테스트에서는 InMemory, 서버 연동 시 API.
+      </p>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="section-label">코드 살펴보기</div>
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="showTab('start', this)">Start (TODO 뼈대)</button>
+      <button class="code-tab" onclick="showTab('finish', this)">Finish (완성본)</button>
+    </div>
+
+    <div class="code-panel active" id="panel-start">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Repository/Start/TaskRepository.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - Repository Protocol
+// 데이터 접근의 계약(Contract)을 정의합니다.
+
+protocol TaskRepositoryProtocol {
+    func fetchAll() async throws -> [TaskItem]
+    func save(_ task: TaskItem) async throws
+    func delete(id: UUID) async throws
+    func find(id: UUID) async throws -> TaskItem?
+}
+
+// MARK: - TODO: CoreData 구현
+
+final class CoreDataTaskRepository: TaskRepositoryProtocol {
+    func fetchAll() async throws -> [TaskItem] {
+        // TODO: NSFetchRequest로 모든 Task 조회
+        // - NSManagedObjectContext 사용
+        // - TaskEntity → TaskItem 변환 (Adapter 패턴)
+        return []
+    }
+
+    func save(_ task: TaskItem) async throws {
+        // TODO: TaskItem → TaskEntity 변환 후 저장
+    }
+
+    func delete(id: UUID) async throws {
+        // TODO: NSPredicate로 찾아서 삭제
+    }
+
+    func find(id: UUID) async throws -> TaskItem? {
+        // TODO: NSPredicate로 단일 조회
+        return nil
+    }
+}
+
+// MARK: - TODO: InMemory 구현 (테스트용)
+
+final class InMemoryTaskRepository: TaskRepositoryProtocol {
+    // TODO: 배열 기반으로 CRUD 구현
+    // - 테스트에서 빠르게 동작
+    // - 네트워크/DB 의존성 없음
+
+    func fetchAll() async throws -> [TaskItem] { return [] }
+    func save(_ task: TaskItem) async throws {}
+    func delete(id: UUID) async throws {}
+    func find(id: UUID) async throws -> TaskItem? { return nil }
+}</code></pre></div>
+    </div>
+
+    <div class="code-panel" id="panel-finish">
+      <div class="code-file-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e; margin-left:4px"></span>
+        <span class="dot" style="background:#28c840; margin-left:4px"></span>
+        &nbsp;Repository/Finish/TaskRepository.swift
+      </div>
+      <div class="code-block"><pre><code class="language-swift">import Foundation
+
+// MARK: - Repository Protocol
+
+protocol TaskRepositoryProtocol {
+    func fetchAll() async throws -> [TaskItem]
+    func save(_ task: TaskItem) async throws
+    func delete(id: UUID) async throws
+    func find(id: UUID) async throws -> TaskItem?
+}
+
+// MARK: - CoreData 구현
+
+final class CoreDataTaskRepository: TaskRepositoryProtocol {
+    private let context: NSManagedObjectContext
+
+    init(context: NSManagedObjectContext) {
+        self.context = context
+    }
+
+    func fetchAll() async throws -> [TaskItem] {
+        let request = TaskEntity.fetchRequest()
+        request.sortDescriptors = [
+            NSSortDescriptor(key: "createdAt", ascending: false)
+        ]
+        let entities = try context.fetch(request)
+        return entities.map { $0.toDomain() }  // Adapter
+    }
+
+    func save(_ task: TaskItem) async throws {
+        let entity = TaskEntity(context: context)
+        entity.update(from: task)  // Adapter
+        try context.save()
+    }
+
+    func delete(id: UUID) async throws {
+        let request = TaskEntity.fetchRequest()
+        request.predicate = NSPredicate(format: "id == %@", id as CVarArg)
+        if let entity = try context.fetch(request).first {
+            context.delete(entity)
+            try context.save()
+        }
+    }
+
+    func find(id: UUID) async throws -> TaskItem? {
+        let request = TaskEntity.fetchRequest()
+        request.predicate = NSPredicate(format: "id == %@", id as CVarArg)
+        return try context.fetch(request).first?.toDomain()
+    }
+}
+
+// MARK: - InMemory 구현 (테스트용)
+
+final class InMemoryTaskRepository: TaskRepositoryProtocol {
+    private var storage: [TaskItem] = []
+
+    func fetchAll() async throws -> [TaskItem] {
+        storage
+    }
+
+    func save(_ task: TaskItem) async throws {
+        if let index = storage.firstIndex(where: { $0.id == task.id }) {
+            storage[index] = task
+        } else {
+            storage.append(task)
+        }
+    }
+
+    func delete(id: UUID) async throws {
+        storage.removeAll { $0.id == id }
+    }
+
+    func find(id: UUID) async throws -> TaskItem? {
+        storage.first { $0.id == id }
+    }
+}
+
+// MARK: - API 구현 (서버 연동)
+
+final class APITaskRepository: TaskRepositoryProtocol {
+    private let session: URLSession
+    private let baseURL: URL
+
+    init(session: URLSession = .shared, baseURL: URL) {
+        self.session = session
+        self.baseURL = baseURL
+    }
+
+    func fetchAll() async throws -> [TaskItem] {
+        let url = baseURL.appending(path: "/tasks")
+        let (data, _) = try await session.data(from: url)
+        let dtos = try JSONDecoder().decode([TaskDTO].self, from: data)
+        return dtos.map { $0.toDomain() }  // Adapter
+    }
+
+    func save(_ task: TaskItem) async throws {
+        var request = URLRequest(url: baseURL.appending(path: "/tasks"))
+        request.httpMethod = "POST"
+        request.httpBody = try JSONEncoder().encode(TaskDTO(from: task))
+        _ = try await session.data(for: request)
+    }
+
+    func delete(id: UUID) async throws {
+        var request = URLRequest(url: baseURL.appending(path: "/tasks/\(id)"))
+        request.httpMethod = "DELETE"
+        _ = try await session.data(for: request)
+    }
+
+    func find(id: UUID) async throws -> TaskItem? {
+        let url = baseURL.appending(path: "/tasks/\(id)")
+        let (data, _) = try await session.data(from: url)
+        let dto = try JSONDecoder().decode(TaskDTO.self, from: data)
+        return dto.toDomain()
+    }
+}
+
+// MARK: - 사용 예시
+
+// 프로덕션:
+// let repo = CoreDataTaskRepository(context: persistentContainer.viewContext)
+// let vm = TaskViewModel(repository: repo)
+
+// 테스트:
+// let repo = InMemoryTaskRepository()
+// let vm = TaskViewModel(repository: repo)
+
+// SwiftUI Preview:
+// TaskListView().environment(TaskViewModel(repository: InMemoryTaskRepository()))</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section-label">핵심 개념</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-name">왜 Repository인가?</div>
+      <div class="concept-desc">ViewModel에서 직접 CoreData를 호출하면 저장소 교체가 불가능합니다. Protocol 뒤에 숨기면 CoreData → Realm, UserDefaults → API 등 자유롭게 교체할 수 있습니다. 비즈니스 로직이 데이터 출처에 독립적이 됩니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Protocol = 경계</div>
+      <div class="concept-desc">Repository Protocol이 Domain과 Data 레이어의 경계입니다. <strong>Dependency Inversion</strong>의 핵심 — 상위 레이어(Domain)가 Protocol을 정의하고, 하위 레이어(Data)가 구현합니다. 의존성 방향이 항상 안쪽(Domain)을 향합니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">테스트가 쉬워진다</div>
+      <div class="concept-desc"><code style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:12px">InMemoryRepository</code>로 네트워크/DB 없이 빠른 단위 테스트가 가능합니다. 테스트 데이터를 자유롭게 설정하고, 호출 횟수를 추적하고, 에러 시나리오를 시뮬레이션할 수 있습니다.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-name">Clean Architecture에서</div>
+      <div class="concept-desc">Domain 레이어는 Repository Protocol만 알고, Data 레이어가 구현합니다. UseCase가 Repository를 통해 데이터에 접근하므로, 비즈니스 규칙이 인프라(DB, 네트워크)에 의존하지 않습니다.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" href="dependency-injection.html">
+      <span class="page-nav-hint">&larr; PREV</span>
+      <span class="page-nav-name">DI</span>
+    </a>
+    <a class="page-nav-btn right" href="observer.html">
+      <span class="page-nav-hint">NEXT &rarr;</span>
+      <span class="page-nav-name">Observer</span>
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const hlTheme = document.getElementById('hljs-theme');
+  const saved = localStorage.getItem('theme') || 'light';
+  applyTheme(saved);
+  toggle.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '🌙' : '☀️';
+    hlTheme.href = t === 'dark'
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  }
+  function showTab(name, btn) {
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@ import Combine
 
 // MARK: - MVVM ViewModel (완성)
 
+@MainActor
 protocol TaskCommand {
     func execute()
     func undo()
